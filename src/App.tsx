@@ -1,0 +1,135 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { DEFAULT_SETTINGS, INITIAL_SECONDS } from './constants';
+import { playEventChime } from './lib/chime';
+import { computeDisplayPayload } from './lib/time';
+import { useCountdown } from './hooks/useCountdown';
+import { useProjectorConnection } from './hooks/useProjectorConnection';
+import { Header } from './components/Header';
+import { PopupBlockedBanner } from './components/PopupBlockedBanner';
+import { PreviewCard } from './components/PreviewCard';
+import { TimerControls } from './components/TimerControls';
+import { SettingsPanel } from './components/settings/SettingsPanel';
+import { LocalFullscreenOverlay } from './components/LocalFullscreenOverlay';
+import type { CountdownSettings } from './types';
+
+export default function App() {
+  const [settings, setSettings] = useState<CountdownSettings>(DEFAULT_SETTINGS);
+  const [isLocalFullscreen, setIsLocalFullscreen] = useState(false);
+  const overlayRef = useRef<HTMLDivElement>(null);
+
+  const handleFinish = useCallback(() => {
+    if (settings.audioChime) playEventChime();
+  }, [settings.audioChime]);
+
+  const countdown = useCountdown({ initialSeconds: INITIAL_SECONDS, onFinish: handleFinish });
+
+  const payload = useMemo(
+    () => computeDisplayPayload(countdown.remainingMs, countdown.isFinished, settings),
+    [countdown.remainingMs, countdown.isFinished, settings],
+  );
+
+  const { connected, popupBlocked, openProjector, dismissPopupBlocked } = useProjectorConnection(payload);
+
+  const updateSettings = useCallback((patch: Partial<CountdownSettings>) => {
+    setSettings((current) => ({ ...current, ...patch }));
+  }, []);
+
+  const enterLocalFullscreen = useCallback(() => {
+    setIsLocalFullscreen(true);
+  }, []);
+
+  const exitLocalFullscreen = useCallback(() => {
+    setIsLocalFullscreen(false);
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isLocalFullscreen) return;
+
+    const overlay = overlayRef.current;
+    if (overlay?.requestFullscreen) {
+      void overlay.requestFullscreen().catch(() => {});
+    }
+  }, [isLocalFullscreen]);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement) setIsLocalFullscreen(false);
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && isLocalFullscreen) {
+        exitLocalFullscreen();
+        return;
+      }
+
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName.toLowerCase() ?? '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) return;
+
+      if (event.code === 'Space') {
+        event.preventDefault();
+        countdown.toggle();
+      } else if (event.key === 'r' || event.key === 'R') {
+        event.preventDefault();
+        countdown.reset();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [countdown.reset, countdown.toggle, exitLocalFullscreen, isLocalFullscreen]);
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Header
+        projectorConnected={connected}
+        onOpenProjector={openProjector}
+        onEnterFullscreen={enterLocalFullscreen}
+      />
+
+      <PopupBlockedBanner
+        visible={popupBlocked}
+        onRetry={openProjector}
+        onUseFullscreen={enterLocalFullscreen}
+        onDismiss={dismissPopupBlocked}
+      />
+
+      <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <section className="lg:col-span-7 flex flex-col gap-5">
+          <PreviewCard
+            payload={payload}
+            isRunning={countdown.isRunning}
+            isFinished={countdown.isFinished}
+          />
+          <TimerControls
+            initialSeconds={countdown.initialSeconds}
+            remainingMs={countdown.remainingMs}
+            isRunning={countdown.isRunning}
+            onToggle={countdown.toggle}
+            onReset={countdown.reset}
+            onAdjust={countdown.adjustSeconds}
+            onSetPreset={countdown.setPresetMinutes}
+            onApplyManual={countdown.applyManualTime}
+          />
+        </section>
+
+        <SettingsPanel settings={settings} onChange={updateSettings} />
+      </main>
+
+      <LocalFullscreenOverlay
+        visible={isLocalFullscreen}
+        payload={payload}
+        containerRef={overlayRef}
+        onExit={exitLocalFullscreen}
+      />
+    </div>
+  );
+}
