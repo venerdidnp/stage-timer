@@ -34,24 +34,35 @@ export function ProjectorView() {
     const handleWindowMessage = (event: MessageEvent) => applyMessage(event.data);
     window.addEventListener('message', handleWindowMessage);
 
-    const requestSync = () => {
-      channel?.postMessage({ type: 'REQUEST_SYNC' } satisfies SyncMessage);
+    const postSyncMessage = (message: SyncMessage) => {
+      channel?.postMessage(message);
       try {
-        window.opener?.postMessage({ type: 'REQUEST_SYNC' } satisfies SyncMessage, '*');
+        window.opener?.postMessage(message, '*');
       } catch {
         // Ignore cross-origin restrictions.
       }
     };
 
+    const requestSync = () => postSyncMessage({ type: 'REQUEST_SYNC' });
+    const sendHeartbeat = () => postSyncMessage({ type: 'PROJECTOR_HEARTBEAT' });
+    const notifyClosed = () => postSyncMessage({ type: 'PROJECTOR_CLOSED' });
+
     requestSync();
-    const intervalId = window.setInterval(() => {
+    sendHeartbeat();
+    const syncRetryIntervalId = window.setInterval(() => {
       if (!receivedPayload) requestSync();
     }, 1000);
+    const heartbeatIntervalId = window.setInterval(sendHeartbeat, 2000);
+
+    window.addEventListener('pagehide', notifyClosed);
 
     return () => {
+      window.removeEventListener('pagehide', notifyClosed);
       window.removeEventListener('message', handleWindowMessage);
+      notifyClosed();
       channel?.close();
-      window.clearInterval(intervalId);
+      window.clearInterval(syncRetryIntervalId);
+      window.clearInterval(heartbeatIntervalId);
     };
   }, []);
 

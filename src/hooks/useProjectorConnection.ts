@@ -15,6 +15,7 @@ export function useProjectorConnection(payload: DisplayPayload): ProjectorConnec
   const projectorWindowRef = useRef<Window | null>(null);
   const channelRef = useRef<BroadcastChannel | null>(null);
   const payloadRef = useRef(payload);
+  const lastHeartbeatAtRef = useRef(0);
 
   useEffect(() => {
     payloadRef.current = payload;
@@ -23,13 +24,44 @@ export function useProjectorConnection(payload: DisplayPayload): ProjectorConnec
   useEffect(() => {
     let channel: BroadcastChannel | null = null;
 
+    const handleSyncMessage = (message: SyncMessage | undefined, replyViaWindow: boolean) => {
+      if (!message) return;
+
+      if (message.type === 'REQUEST_SYNC') {
+        lastHeartbeatAtRef.current = Date.now();
+        setConnected(true);
+        channel?.postMessage({ type: 'SYNC_COUNTDOWN', payload: payloadRef.current });
+
+        if (replyViaWindow) {
+          const projectorWindow = projectorWindowRef.current;
+          if (projectorWindow && !projectorWindow.closed) {
+            projectorWindow.postMessage({ type: 'SYNC_COUNTDOWN', payload: payloadRef.current }, '*');
+          }
+        }
+        return;
+      }
+
+      if (message.type === 'PROJECTOR_HEARTBEAT') {
+        lastHeartbeatAtRef.current = Date.now();
+        setConnected(true);
+        return;
+      }
+
+      if (message.type === 'PROJECTOR_CLOSED') {
+        lastHeartbeatAtRef.current = 0;
+        const projectorWindow = projectorWindowRef.current;
+        if (!projectorWindow || projectorWindow.closed) {
+          projectorWindowRef.current = null;
+          setConnected(false);
+        }
+      }
+    };
+
     try {
       if ('BroadcastChannel' in window) {
         channel = new BroadcastChannel(CHANNEL_NAME);
         channel.onmessage = (event: MessageEvent<SyncMessage>) => {
-          if (event.data?.type === 'REQUEST_SYNC') {
-            channel?.postMessage({ type: 'SYNC_COUNTDOWN', payload: payloadRef.current });
-          }
+          handleSyncMessage(event.data, false);
         };
         channelRef.current = channel;
       }
@@ -38,12 +70,7 @@ export function useProjectorConnection(payload: DisplayPayload): ProjectorConnec
     }
 
     const handleWindowMessage = (event: MessageEvent<SyncMessage>) => {
-      if (event.data?.type !== 'REQUEST_SYNC') return;
-
-      const projectorWindow = projectorWindowRef.current;
-      if (projectorWindow && !projectorWindow.closed) {
-        projectorWindow.postMessage({ type: 'SYNC_COUNTDOWN', payload: payloadRef.current }, '*');
-      }
+      handleSyncMessage(event.data, true);
     };
 
     window.addEventListener('message', handleWindowMessage);
@@ -67,18 +94,13 @@ export function useProjectorConnection(payload: DisplayPayload): ProjectorConnec
   useEffect(() => {
     const intervalId = window.setInterval(() => {
       const projectorWindow = projectorWindowRef.current;
-      if (!projectorWindow) {
-        setConnected(false);
-        return;
-      }
-
-      if (projectorWindow.closed) {
+      if (projectorWindow?.closed) {
         projectorWindowRef.current = null;
-        setConnected(false);
-        return;
       }
 
-      setConnected(true);
+      const hasOpenPopup = Boolean(projectorWindowRef.current && !projectorWindowRef.current.closed);
+      const hasRecentHeartbeat = Date.now() - lastHeartbeatAtRef.current < 4500;
+      setConnected(hasOpenPopup || hasRecentHeartbeat);
     }, 1000);
 
     return () => window.clearInterval(intervalId);

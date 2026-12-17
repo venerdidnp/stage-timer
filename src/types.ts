@@ -32,4 +32,6 @@ export interface DisplayPayload {
 
 export type SyncMessage =
   | { type: 'SYNC_COUNTDOWN'; payload: DisplayPayload }
-  | { type: 'REQUEST_SYNC' };
+  | { type: 'REQUEST_SYNC' }
+  | { type: 'PROJECTOR_HEARTBEAT' }
+  | { type: 'PROJECTOR_CLOSED' };
