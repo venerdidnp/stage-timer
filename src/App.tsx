@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { DEFAULT_SETTINGS, INITIAL_SECONDS } from './constants';
+import { BASE_DOCUMENT_TITLE, DEFAULT_SETTINGS, INITIAL_SECONDS } from './constants';
 import { playEventChime } from './lib/chime';
 import { clearSettings, loadSettings, saveSettings } from './lib/storage';
-import { computeDisplayPayload } from './lib/time';
+import { computeDisplayPayload, formatDocumentTitle } from './lib/time';
 import { useCountdown } from './hooks/useCountdown';
 import { useProjectorConnection } from './hooks/useProjectorConnection';
 import { Header } from './components/Header';
@@ -43,6 +43,21 @@ export default function App() {
   useEffect(() => {
     saveSettings(settings);
   }, [settings]);
+
+  useEffect(() => {
+    const hasProgress = countdown.remainingMs < countdown.initialSeconds * 1000 && countdown.remainingMs > 0;
+    document.title = formatDocumentTitle(payload.text, {
+      isRunning: countdown.isRunning,
+      isFinished: countdown.isFinished,
+      hasProgress,
+    });
+  }, [countdown.initialSeconds, countdown.isFinished, countdown.isRunning, countdown.remainingMs, payload.text]);
+
+  useEffect(() => {
+    return () => {
+      document.title = BASE_DOCUMENT_TITLE;
+    };
+  }, []);
 
   const enterLocalFullscreen = useCallback(() => {
     setIsLocalFullscreen(true);

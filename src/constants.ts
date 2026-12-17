@@ -3,6 +3,7 @@ import type { CountdownSettings, DisplayPayload } from './types';
 export const CHANNEL_NAME = 'pusba_event_countdown_channel_v1';
 export const PROJECTOR_HASH = 'projector';
 export const INITIAL_SECONDS = 10 * 60;
+export const BASE_DOCUMENT_TITLE = 'Event Countdown Controller — Pusba Umsura';
 
 export const PRESET_MINUTES = [3, 5, 10, 15, 30, 45, 60] as const;
 

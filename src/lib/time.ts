@@ -1,4 +1,5 @@
-import type { CountdownSettings, DisplayPayload } from '../types';
+import { BASE_DOCUMENT_TITLE } from '../constants.ts';
+import type { CountdownSettings, DisplayPayload } from '../types.ts';
 
 export function formatTime(totalSeconds: number, showHours: boolean): string {
   const clamped = Math.max(0, Math.ceil(totalSeconds));
@@ -60,4 +61,14 @@ export function computeDisplayPayload(
     footerYT: settings.footerYT,
     customBgDataUrl: settings.customBgDataUrl,
   };
+}
+
+export function formatDocumentTitle(
+  displayText: string,
+  options: { isRunning: boolean; isFinished: boolean; hasProgress: boolean },
+): string {
+  if (options.isRunning) return `▶ ${displayText} — ${BASE_DOCUMENT_TITLE}`;
+  if (options.isFinished) return `■ ${displayText} — ${BASE_DOCUMENT_TITLE}`;
+  if (options.hasProgress) return `⏸ ${displayText} — ${BASE_DOCUMENT_TITLE}`;
+  return BASE_DOCUMENT_TITLE;
 }

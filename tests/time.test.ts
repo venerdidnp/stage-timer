@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeDisplayPayload, formatTime } from '../src/lib/time.ts';
-import { DEFAULT_SETTINGS } from '../src/constants.ts';
+import { computeDisplayPayload, formatDocumentTitle, formatTime } from '../src/lib/time.ts';
+import { BASE_DOCUMENT_TITLE, DEFAULT_SETTINGS } from '../src/constants.ts';
 
 test('formatTime memformat menit dan detik dengan padding nol', () => {
   assert.equal(formatTime(0, true), '00:00');
@@ -42,4 +42,23 @@ test('computeDisplayPayload menampilkan teks selesai kustom dan skala ukuran tim
   assert.equal(payload.labelText, 'SESI PEMBUKA');
   assert.equal(payload.color, '#B91C1C');
   assert.equal(payload.fontSizeCqw, '6.24');
+});
+
+test('formatDocumentTitle menampilkan status dan sisa waktu sesuai kondisi timer', () => {
+  assert.equal(
+    formatDocumentTitle('10:00', { isRunning: false, isFinished: false, hasProgress: false }),
+    BASE_DOCUMENT_TITLE,
+  );
+  assert.equal(
+    formatDocumentTitle('09:45', { isRunning: true, isFinished: false, hasProgress: true }),
+    `▶ 09:45 — ${BASE_DOCUMENT_TITLE}`,
+  );
+  assert.equal(
+    formatDocumentTitle('04:20', { isRunning: false, isFinished: false, hasProgress: true }),
+    `⏸ 04:20 — ${BASE_DOCUMENT_TITLE}`,
+  );
+  assert.equal(
+    formatDocumentTitle('00:00', { isRunning: false, isFinished: true, hasProgress: false }),
+    `■ 00:00 — ${BASE_DOCUMENT_TITLE}`,
+  );
 });
