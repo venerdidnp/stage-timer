@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { PRESET_MINUTES } from '../constants';
 import { PauseIcon, PlayIcon, ResetIcon } from './icons';
 
@@ -34,6 +35,7 @@ export function TimerControls({
   const [manualHours, setManualHours] = useState('0');
   const [manualMinutes, setManualMinutes] = useState('10');
   const [manualSeconds, setManualSeconds] = useState('0');
+  const [manualError, setManualError] = useState<string | null>(null);
 
   const hasProgress = remainingMs < initialSeconds * 1000 && remainingMs > 0;
   const startPauseLabel = isRunning ? 'Jeda Timer' : hasProgress ? 'Lanjutkan Timer' : 'Mulai Timer';
@@ -42,13 +44,26 @@ export function TimerControls({
     setManualHours(String(Math.floor(minutes / 60)));
     setManualMinutes(String(minutes % 60));
     setManualSeconds('0');
+    setManualError(null);
     onSetPreset(minutes);
   };
 
-  const applyManual = () => {
-    const hours = Math.max(0, Number.parseInt(manualHours, 10) || 0);
-    const minutes = Math.max(0, Number.parseInt(manualMinutes, 10) || 0);
-    const seconds = Math.max(0, Number.parseInt(manualSeconds, 10) || 0);
+  const applyManual = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const hours = Math.min(99, Math.max(0, Number.parseInt(manualHours, 10) || 0));
+    const minutes = Math.min(599, Math.max(0, Number.parseInt(manualMinutes, 10) || 0));
+    const seconds = Math.min(59, Math.max(0, Number.parseInt(manualSeconds, 10) || 0));
+    const totalSeconds = hours * 3600 + minutes * 60 + seconds;
+
+    if (totalSeconds <= 0) {
+      setManualError('Durasi minimal harus lebih dari 0 detik.');
+      return;
+    }
+
+    setManualHours(String(hours));
+    setManualMinutes(String(minutes));
+    setManualSeconds(String(seconds));
+    setManualError(null);
     onApplyManual(hours, minutes, seconds);
   };
 
@@ -117,6 +132,7 @@ export function TimerControls({
               <button
                 key={minutes}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => applyPreset(minutes)}
                 className={`px-3.5 py-2 rounded-xl font-bold text-sm border transition ${
                   isActive
@@ -131,55 +147,77 @@ export function TimerControls({
         </div>
       </div>
 
-      <div className="pt-3 border-t border-slate-100">
-        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+      <form onSubmit={applyManual} className="pt-3 border-t border-slate-100">
+        <span className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
           Atur Waktu Manual
-        </label>
+        </span>
         <div className="flex flex-wrap items-end gap-2.5">
           <div className="w-20">
-            <span className="block text-[11px] font-semibold text-slate-500 mb-1">Jam (HH)</span>
+            <label htmlFor="manual-hours" className="block text-[11px] font-semibold text-slate-500 mb-1">
+              Jam (HH)
+            </label>
             <input
+              id="manual-hours"
               type="number"
               min="0"
               max="99"
               value={manualHours}
-              onChange={(event) => setManualHours(event.target.value)}
+              onChange={(event) => {
+                setManualHours(event.target.value);
+                if (manualError) setManualError(null);
+              }}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 text-center font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
-          <span className="pb-2.5 font-bold text-slate-400">:</span>
+          <span className="pb-2.5 font-bold text-slate-400" aria-hidden="true">:</span>
           <div className="w-20">
-            <span className="block text-[11px] font-semibold text-slate-500 mb-1">Menit (MM)</span>
+            <label htmlFor="manual-minutes" className="block text-[11px] font-semibold text-slate-500 mb-1">
+              Menit (MM)
+            </label>
             <input
+              id="manual-minutes"
               type="number"
               min="0"
               max="599"
               value={manualMinutes}
-              onChange={(event) => setManualMinutes(event.target.value)}
+              onChange={(event) => {
+                setManualMinutes(event.target.value);
+                if (manualError) setManualError(null);
+              }}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 text-center font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
-          <span className="pb-2.5 font-bold text-slate-400">:</span>
+          <span className="pb-2.5 font-bold text-slate-400" aria-hidden="true">:</span>
           <div className="w-20">
-            <span className="block text-[11px] font-semibold text-slate-500 mb-1">Detik (SS)</span>
+            <label htmlFor="manual-seconds" className="block text-[11px] font-semibold text-slate-500 mb-1">
+              Detik (SS)
+            </label>
             <input
+              id="manual-seconds"
               type="number"
               min="0"
               max="59"
               value={manualSeconds}
-              onChange={(event) => setManualSeconds(event.target.value)}
+              onChange={(event) => {
+                setManualSeconds(event.target.value);
+                if (manualError) setManualError(null);
+              }}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 text-center font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
           <button
-            type="button"
-            onClick={applyManual}
+            type="submit"
             className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm shadow-sm transition active:scale-95"
           >
             Terapkan
           </button>
         </div>
-      </div>
+        {manualError ? (
+          <p role="alert" className="mt-2 text-xs font-semibold text-rose-600">
+            {manualError}
+          </p>
+        ) : null}
+      </form>
     </div>
   );
 }
