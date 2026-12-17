@@ -131,6 +131,8 @@ export default function App() {
         <section className="lg:col-span-7 flex flex-col gap-5">
           <PreviewCard
             payload={payload}
+            initialSeconds={countdown.initialSeconds}
+            remainingMs={countdown.remainingMs}
             isRunning={countdown.isRunning}
             isFinished={countdown.isFinished}
           />
