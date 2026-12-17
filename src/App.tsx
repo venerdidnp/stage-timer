@@ -16,6 +16,7 @@ import type { CountdownSettings } from './types';
 export default function App() {
   const [settings, setSettings] = useState<CountdownSettings>(() => loadSettings());
   const [isLocalFullscreen, setIsLocalFullscreen] = useState(false);
+  const [isBlackout, setIsBlackout] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
 
   const handleFinish = useCallback(() => {
@@ -25,8 +26,8 @@ export default function App() {
   const countdown = useCountdown({ initialSeconds: INITIAL_SECONDS, onFinish: handleFinish });
 
   const payload = useMemo(
-    () => computeDisplayPayload(countdown.remainingMs, countdown.isFinished, settings),
-    [countdown.remainingMs, countdown.isFinished, settings],
+    () => computeDisplayPayload(countdown.remainingMs, countdown.isFinished, settings, isBlackout),
+    [countdown.remainingMs, countdown.isFinished, settings, isBlackout],
   );
 
   const { connected, popupBlocked, openProjector, dismissPopupBlocked } = useProjectorConnection(payload);
@@ -57,6 +58,10 @@ export default function App() {
     return () => {
       document.title = BASE_DOCUMENT_TITLE;
     };
+  }, []);
+
+  const toggleBlackout = useCallback(() => {
+    setIsBlackout((current) => !current);
   }, []);
 
   const enterLocalFullscreen = useCallback(() => {
@@ -105,17 +110,22 @@ export default function App() {
       } else if (event.key === 'r' || event.key === 'R') {
         event.preventDefault();
         countdown.reset();
+      } else if (event.key === 'b' || event.key === 'B') {
+        event.preventDefault();
+        toggleBlackout();
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [countdown.reset, countdown.toggle, exitLocalFullscreen, isLocalFullscreen]);
+  }, [countdown.reset, countdown.toggle, exitLocalFullscreen, isLocalFullscreen, toggleBlackout]);
 
   return (
     <div className="min-h-screen flex flex-col">
       <Header
         projectorConnected={connected}
+        isBlackout={isBlackout}
+        onToggleBlackout={toggleBlackout}
         onOpenProjector={openProjector}
         onEnterFullscreen={enterLocalFullscreen}
       />

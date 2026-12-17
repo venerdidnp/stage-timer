@@ -1,12 +1,20 @@
-import { BrandClockIcon, ExpandIcon, ProjectorIcon } from './icons';
+import { BrandClockIcon, ExpandIcon, EyeOffIcon, ProjectorIcon } from './icons';
 
 interface HeaderProps {
   projectorConnected: boolean;
+  isBlackout: boolean;
+  onToggleBlackout: () => void;
   onOpenProjector: () => void;
   onEnterFullscreen: () => void;
 }
 
-export function Header({ projectorConnected, onOpenProjector, onEnterFullscreen }: HeaderProps) {
+export function Header({
+  projectorConnected,
+  isBlackout,
+  onToggleBlackout,
+  onOpenProjector,
+  onEnterFullscreen,
+}: HeaderProps) {
   return (
     <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -39,6 +47,20 @@ export function Header({ projectorConnected, onOpenProjector, onEnterFullscreen 
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            aria-pressed={isBlackout}
+            onClick={onToggleBlackout}
+            className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl font-semibold text-sm border transition-all active:scale-[0.98] ${
+              isBlackout
+                ? 'bg-rose-600 hover:bg-rose-700 text-white border-rose-700 shadow-sm'
+                : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'
+            }`}
+          >
+            <EyeOffIcon className="w-4 h-4" />
+            <span>{isBlackout ? 'Blackout Aktif (B)' : 'Blackout (B)'}</span>
+          </button>
+
           <button
             type="button"
             onClick={onOpenProjector}

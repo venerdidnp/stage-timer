@@ -43,7 +43,7 @@ export function PreviewCard({
 
       <div className="p-3 sm:p-4 bg-slate-900/5">
         <div className="rounded-xl overflow-hidden shadow-md ring-1 ring-slate-900/10">
-          <ProjectorStage payload={payload} />
+          <ProjectorStage payload={payload} isPreview />
         </div>
       </div>
 

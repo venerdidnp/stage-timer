@@ -28,6 +28,7 @@ export interface DisplayPayload {
   footerWeb: string;
   footerYT: string;
   customBgDataUrl: string | null;
+  blackout: boolean;
 }
 
 export type SyncMessage =

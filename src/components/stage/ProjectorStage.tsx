@@ -7,6 +7,7 @@ import { StageFooter } from './StageFooter';
 interface ProjectorStageProps {
   payload: DisplayPayload;
   fill?: boolean;
+  isPreview?: boolean;
 }
 
 const contentStyle: CSSProperties = {
@@ -40,7 +41,7 @@ const labelStyle: CSSProperties = {
   whiteSpace: 'nowrap',
 };
 
-export function ProjectorStage({ payload, fill = false }: ProjectorStageProps) {
+export function ProjectorStage({ payload, fill = false, isPreview = false }: ProjectorStageProps) {
   const rawId = useId();
   const uid = `stage${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
@@ -82,6 +83,40 @@ export function ProjectorStage({ payload, fill = false }: ProjectorStageProps) {
       {payload.showFooter ? (
         <StageFooter wa={payload.footerWA} ig={payload.footerIG} web={payload.footerWeb} yt={payload.footerYT} />
       ) : null}
+
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: 50,
+          backgroundColor: isPreview ? 'rgba(2, 6, 23, 0.72)' : '#000000',
+          opacity: payload.blackout ? 1 : 0,
+          transition: 'opacity 0.25s ease',
+          pointerEvents: 'none',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        {isPreview && payload.blackout ? (
+          <span
+            style={{
+              fontFamily: 'var(--font-ui)',
+              fontSize: '2.1cqw',
+              fontWeight: 800,
+              letterSpacing: '0.08em',
+              color: '#FFFFFF',
+              backgroundColor: 'rgba(15, 23, 42, 0.85)',
+              border: '1px solid rgba(255, 255, 255, 0.25)',
+              padding: '0.8cqw 1.8cqw',
+              borderRadius: '9999px',
+            }}
+          >
+            BLACKOUT AKTIF (B)
+          </span>
+        ) : null}
+      </div>
     </div>
   );
 }

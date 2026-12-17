@@ -35,4 +35,5 @@ export const INITIAL_PAYLOAD: DisplayPayload = {
   footerWeb: DEFAULT_SETTINGS.footerWeb,
   footerYT: DEFAULT_SETTINGS.footerYT,
   customBgDataUrl: null,
+  blackout: false,
 };

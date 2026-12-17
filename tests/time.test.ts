@@ -42,6 +42,10 @@ test('computeDisplayPayload menampilkan teks selesai kustom dan skala ukuran tim
   assert.equal(payload.labelText, 'SESI PEMBUKA');
   assert.equal(payload.color, '#B91C1C');
   assert.equal(payload.fontSizeCqw, '6.24');
+  assert.equal(payload.blackout, false);
+
+  const blackoutPayload = computeDisplayPayload(60_000, false, DEFAULT_SETTINGS, true);
+  assert.equal(blackoutPayload.blackout, true);
 });
 
 test('formatDocumentTitle menampilkan status dan sisa waktu sesuai kondisi timer', () => {
