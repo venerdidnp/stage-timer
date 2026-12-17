@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_SETTINGS, INITIAL_SECONDS } from './constants';
 import { playEventChime } from './lib/chime';
+import { clearSettings, loadSettings, saveSettings } from './lib/storage';
 import { computeDisplayPayload } from './lib/time';
 import { useCountdown } from './hooks/useCountdown';
 import { useProjectorConnection } from './hooks/useProjectorConnection';
@@ -13,7 +14,7 @@ import { LocalFullscreenOverlay } from './components/LocalFullscreenOverlay';
 import type { CountdownSettings } from './types';
 
 export default function App() {
-  const [settings, setSettings] = useState<CountdownSettings>(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState<CountdownSettings>(() => loadSettings());
   const [isLocalFullscreen, setIsLocalFullscreen] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
 
@@ -33,6 +34,15 @@ export default function App() {
   const updateSettings = useCallback((patch: Partial<CountdownSettings>) => {
     setSettings((current) => ({ ...current, ...patch }));
   }, []);
+
+  const resetSettings = useCallback(() => {
+    clearSettings();
+    setSettings({ ...DEFAULT_SETTINGS });
+  }, []);
+
+  useEffect(() => {
+    saveSettings(settings);
+  }, [settings]);
 
   const enterLocalFullscreen = useCallback(() => {
     setIsLocalFullscreen(true);
@@ -121,7 +131,7 @@ export default function App() {
           />
         </section>
 
-        <SettingsPanel settings={settings} onChange={updateSettings} />
+        <SettingsPanel settings={settings} onChange={updateSettings} onReset={resetSettings} />
       </main>
 
       <LocalFullscreenOverlay

@@ -7,6 +7,7 @@ import { TextSettingsTab } from './TextSettingsTab';
 interface SettingsPanelProps {
   settings: CountdownSettings;
   onChange: (patch: Partial<CountdownSettings>) => void;
+  onReset: () => void;
 }
 
 type SettingsTab = 'text' | 'audio' | 'design';
@@ -17,7 +18,7 @@ const tabs: { id: SettingsTab; label: string }[] = [
   { id: 'design', label: 'Desain & Footer' },
 ];
 
-export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
+export function SettingsPanel({ settings, onChange, onReset }: SettingsPanelProps) {
   const [activeTab, setActiveTab] = useState<SettingsTab>('text');
 
   return (
@@ -42,6 +43,17 @@ export function SettingsPanel({ settings, onChange }: SettingsPanelProps) {
       {activeTab === 'text' ? <TextSettingsTab settings={settings} onChange={onChange} /> : null}
       {activeTab === 'audio' ? <AudioSettingsTab settings={settings} onChange={onChange} /> : null}
       {activeTab === 'design' ? <DesignSettingsTab settings={settings} onChange={onChange} /> : null}
+
+      <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+        <span className="text-xs text-slate-500">Pengaturan tersimpan otomatis</span>
+        <button
+          type="button"
+          onClick={onReset}
+          className="text-xs font-bold text-slate-600 hover:text-rose-700 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition"
+        >
+          Reset Pengaturan
+        </button>
+      </div>
     </aside>
   );
 }
