@@ -1,3 +1,4 @@
+import { formatEstimatedFinishTime } from '../lib/time';
 import type { DisplayPayload } from '../types';
 import { ProjectorStage } from './stage/ProjectorStage';
 
@@ -38,6 +39,7 @@ export function PreviewCard({
         </div>
         <span className="text-xs font-semibold text-slate-500">
           {statusLabel} &bull; {payload.text} ({remainingPercent}%)
+          {remainingMs > 0 ? <> &bull; Selesai &plusmn; {formatEstimatedFinishTime(remainingMs)}</> : null}
         </span>
       </div>
 

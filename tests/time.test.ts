@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeDisplayPayload, formatDocumentTitle, formatTime } from '../src/lib/time.ts';
+import {
+  computeDisplayPayload,
+  formatDocumentTitle,
+  formatEstimatedFinishTime,
+  formatTime,
+} from '../src/lib/time.ts';
 import { BASE_DOCUMENT_TITLE, DEFAULT_SETTINGS } from '../src/constants.ts';
 
 test('formatTime memformat menit dan detik dengan padding nol', () => {
@@ -13,6 +18,13 @@ test('formatTime menampilkan jam hanya saat showHours aktif dan durasi >= 1 jam'
   assert.equal(formatTime(3661, true), '01:01:01');
   assert.equal(formatTime(3661, false), '61:01');
   assert.equal(formatTime(-5, true), '00:00');
+});
+
+test('formatEstimatedFinishTime menghitung jam selesai dari sisa waktu', () => {
+  const now = new Date(2026, 0, 1, 14, 5, 30).getTime();
+  assert.equal(formatEstimatedFinishTime(0, now), '14:05');
+  assert.equal(formatEstimatedFinishTime(90_000, now), '14:07');
+  assert.equal(formatEstimatedFinishTime(60 * 60 * 1000, now), '15:05');
 });
 
 test('computeDisplayPayload menerapkan warna peringatan dan denyut sesuai sisa waktu', () => {

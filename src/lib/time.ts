@@ -15,6 +15,11 @@ export function formatTime(totalSeconds: number, showHours: boolean): string {
   return `${String(totalMinutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
+export function formatEstimatedFinishTime(remainingMs: number, now = Date.now()): string {
+  const finishDate = new Date(now + Math.max(0, remainingMs));
+  return `${String(finishDate.getHours()).padStart(2, '0')}:${String(finishDate.getMinutes()).padStart(2, '0')}`;
+}
+
 export function computeDisplayPayload(
   remainingMs: number,
   isFinished: boolean,
