@@ -99,6 +99,7 @@ export default function App() {
 
   useKeyboardShortcuts({
     isLocalFullscreen,
+    isBlackout,
     onExitFullscreen: exitLocalFullscreen,
     onToggle: countdown.toggle,
     onReset: countdown.reset,

@@ -3,6 +3,7 @@ import { PRESET_MINUTES } from '../constants';
 
 interface KeyboardShortcutOptions {
   isLocalFullscreen: boolean;
+  isBlackout: boolean;
   onExitFullscreen: () => void;
   onToggle: () => void;
   onReset: () => void;
@@ -14,6 +15,7 @@ interface KeyboardShortcutOptions {
 
 export function useKeyboardShortcuts({
   isLocalFullscreen,
+  isBlackout,
   onExitFullscreen,
   onToggle,
   onReset,
@@ -24,9 +26,15 @@ export function useKeyboardShortcuts({
 }: KeyboardShortcutOptions): void {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && isLocalFullscreen) {
-        onExitFullscreen();
-        return;
+      if (event.key === 'Escape') {
+        if (isLocalFullscreen) {
+          onExitFullscreen();
+          return;
+        }
+        if (isBlackout) {
+          onToggleBlackout();
+          return;
+        }
       }
 
       const target = event.target as HTMLElement | null;
@@ -63,6 +71,7 @@ export function useKeyboardShortcuts({
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [
+    isBlackout,
     isLocalFullscreen,
     onAdjust,
     onEnterFullscreen,
