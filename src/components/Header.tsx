@@ -1,4 +1,7 @@
-import { BrandClockIcon, ExpandIcon, EyeOffIcon, ProjectorIcon } from './icons';
+import { useEffect, useState } from 'react';
+import { PROJECTOR_HASH } from '../constants';
+import { copyText } from '../lib/clipboard';
+import { BrandClockIcon, CheckIcon, CopyIcon, ExpandIcon, EyeOffIcon, ProjectorIcon } from './icons';
 
 interface HeaderProps {
   projectorConnected: boolean;
@@ -15,6 +18,22 @@ export function Header({
   onOpenProjector,
   onEnterFullscreen,
 }: HeaderProps) {
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timeoutId = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timeoutId);
+  }, [copied]);
+
+  const handleCopyProjectorLink = async () => {
+    const url = new URL(window.location.href);
+    url.hash = PROJECTOR_HASH;
+    if (await copyText(url.toString())) {
+      setCopied(true);
+    }
+  };
+
   return (
     <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -59,6 +78,20 @@ export function Header({
           >
             <EyeOffIcon className="w-4 h-4" />
             <span>{isBlackout ? 'Blackout Aktif (B)' : 'Blackout (B)'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCopyProjectorLink}
+            title="Salin tautan layar proyektor untuk dibuka di jendela lain"
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-300 transition-all active:scale-[0.98]"
+          >
+            {copied ? (
+              <CheckIcon className="w-4 h-4 text-emerald-600" />
+            ) : (
+              <CopyIcon className="w-4 h-4" />
+            )}
+            <span>{copied ? 'Tautan Tersalin' : 'Salin Tautan Proyektor'}</span>
           </button>
 
           <button
