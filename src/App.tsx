@@ -5,6 +5,7 @@ import { clearSettings, loadSettings, saveSettings } from './lib/storage';
 import { computeDisplayPayload, formatDocumentTitle } from './lib/time';
 import { useCountdown } from './hooks/useCountdown';
 import { useProjectorConnection } from './hooks/useProjectorConnection';
+import { useWakeLock } from './hooks/useWakeLock';
 import { Header } from './components/Header';
 import { PopupBlockedBanner } from './components/PopupBlockedBanner';
 import { PreviewCard } from './components/PreviewCard';
@@ -24,6 +25,7 @@ export default function App() {
   }, [settings.audioChime]);
 
   const countdown = useCountdown({ initialSeconds: INITIAL_SECONDS, onFinish: handleFinish });
+  useWakeLock(countdown.isRunning);
 
   const payload = useMemo(
     () => computeDisplayPayload(countdown.remainingMs, countdown.isFinished, settings, isBlackout),
