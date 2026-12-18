@@ -65,6 +65,24 @@ export function ProjectorStage({ payload, fill = false, isPreview = false }: Pro
       )}
 
       <div style={contentStyle}>
+        {payload.paused ? (
+          <div
+            style={{
+              fontFamily: 'var(--font-ui)',
+              fontWeight: 800,
+              fontSize: '1.5cqw',
+              letterSpacing: '0.18em',
+              color: '#B45309',
+              backgroundColor: 'rgba(254, 243, 199, 0.95)',
+              border: '1px solid rgba(180, 83, 9, 0.35)',
+              padding: '0.35cqw 1.1cqw',
+              borderRadius: '9999px',
+              marginBottom: '0.7cqw',
+            }}
+          >
+            DIJEDA
+          </div>
+        ) : null}
         {payload.labelText ? <div style={labelStyle}>{payload.labelText}</div> : null}
         <div
           className={payload.pulse ? 'timer-font animate-warning-pulse' : 'timer-font'}

@@ -55,9 +55,13 @@ test('computeDisplayPayload menampilkan teks selesai kustom dan skala ukuran tim
   assert.equal(payload.color, '#B91C1C');
   assert.equal(payload.fontSizeCqw, '6.24');
   assert.equal(payload.blackout, false);
+  assert.equal(payload.paused, false);
 
   const blackoutPayload = computeDisplayPayload(60_000, false, DEFAULT_SETTINGS, true);
   assert.equal(blackoutPayload.blackout, true);
+
+  const pausedPayload = computeDisplayPayload(60_000, false, DEFAULT_SETTINGS, false, true);
+  assert.equal(pausedPayload.paused, true);
 });
 
 test('formatDocumentTitle menampilkan status dan sisa waktu sesuai kondisi timer', () => {

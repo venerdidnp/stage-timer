@@ -28,9 +28,15 @@ export default function App() {
   const countdown = useCountdown({ initialSeconds: initialDuration, onFinish: handleFinish });
   useWakeLock(countdown.isRunning);
 
+  const isPaused =
+    !countdown.isRunning &&
+    !countdown.isFinished &&
+    countdown.remainingMs > 0 &&
+    countdown.remainingMs < countdown.initialSeconds * 1000;
+
   const payload = useMemo(
-    () => computeDisplayPayload(countdown.remainingMs, countdown.isFinished, settings, isBlackout),
-    [countdown.remainingMs, countdown.isFinished, settings, isBlackout],
+    () => computeDisplayPayload(countdown.remainingMs, countdown.isFinished, settings, isBlackout, isPaused),
+    [countdown.remainingMs, countdown.isFinished, settings, isBlackout, isPaused],
   );
 
   const { connected, popupBlocked, openProjector, dismissPopupBlocked } = useProjectorConnection(payload);

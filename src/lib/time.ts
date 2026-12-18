@@ -25,6 +25,7 @@ export function computeDisplayPayload(
   isFinished: boolean,
   settings: CountdownSettings,
   blackout = false,
+  paused = false,
 ): DisplayPayload {
   const remainingSeconds = remainingMs / 1000;
   const isZero = remainingSeconds <= 0;
@@ -67,6 +68,7 @@ export function computeDisplayPayload(
     footerYT: settings.footerYT,
     customBgDataUrl: settings.customBgDataUrl,
     blackout,
+    paused,
   };
 }
 
