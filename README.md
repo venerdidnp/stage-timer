@@ -5,12 +5,14 @@ Panel kontrol countdown untuk acara dengan tampilan dual-screen: satu layar untu
 ## Fitur
 
 - Timer countdown dengan tombol mulai/pause, reset, dan penyesuaian waktu (+/-).
-- Perkiraan waktu selesai (`Selesai ± HH:MM`) di kartu preview.
-- Preset cepat 1, 2, 3, 5, 10, 15, 30, 45, dan 60 menit.
+- Perkiraan waktu selesai (`Selesai ± HH:MM`) di kartu preview saat timer berjalan.
+- Preset cepat 1, 2, 3, 5, 10, 15, 30, 45, dan 60 menit (bisa dipilih lewat tombol atau tombol angka `1`–`9`).
+- Tombol reset meminta konfirmasi saat timer berjalan agar tidak ter-reset tanpa sengaja.
 - Input waktu manual (jam, menit, detik).
 - Durasi terakhir tersimpan otomatis di `localStorage`.
 - Sinkronisasi ke jendela proyektor via `BroadcastChannel` dengan fallback `postMessage`, dilengkapi validasi struktur pesan.
 - Tiga mode tampilan: preview di panel, jendela proyektor baru, atau layar penuh di tab yang sama.
+- Tombol salin tautan layar proyektor (`#projector`) untuk dibuka di jendela lain.
 - Pengaturan teks: label acara, teks saat waktu habis, skala timer, dan tampilan jam.
 - Efek peringatan otomatis: kuning saat sisa <= 60 detik, merah berdenyut saat sisa <= 10 detik.
 - Indikator `DIJEDA` di layar proyektor saat timer dijeda di tengah durasi.
@@ -29,7 +31,8 @@ Panel kontrol countdown untuk acara dengan tampilan dual-screen: satu layar untu
 | `B` | Toggle blackout layar proyektor |
 | `F` | Masuk / keluar layar penuh |
 | `↑` / `↓` | Tambah / kurangi 1 menit |
-| `Esc` | Keluar dari layar penuh |
+| `1`–`9` | Pilih preset waktu (1, 2, 3, 5, 10, 15, 30, 45, 60 menit) |
+| `Esc` | Keluar dari layar penuh, atau matikan blackout |
 
 ## Teknologi
 
@@ -49,6 +52,8 @@ Perintah lain:
 
 ```bash
 npm run typecheck   # cek tipe TypeScript
+npm test            # jalankan unit test
+npm run test:watch  # unit test mode watch
 npm run build       # build ke dist/index.html (single file)
 npm run preview     # preview hasil build
 ```
@@ -58,7 +63,7 @@ npm run preview     # preview hasil build
 1. Buka aplikasi di browser.
 2. Atur durasi lewat preset, tombol +/- , atau input manual.
 3. Sesuaikan teks, desain, dan audio di panel pengaturan.
-4. Klik **Buka Layar Proyektor (Window Baru)**, lalu pindahkan jendela tersebut ke layar proyektor dan masuk ke mode layar penuh.
+4. Klik **Buka Layar Proyektor (Window Baru)** atau **Salin Tautan Proyektor** lalu buka tautannya di jendela lain, pindahkan jendela tersebut ke layar proyektor, dan masuk ke mode layar penuh.
 5. Tekan **Mulai** atau `Space` untuk menjalankan timer.
 
 Jika popup diblokir, gunakan tombol **Layar Penuh (Tab Ini)** sebagai alternatif.
@@ -80,13 +85,16 @@ src/
 │   └── ...
 ├── hooks/
 │   ├── useCountdown.ts
+│   ├── useDocumentTitle.ts
+│   ├── useKeyboardShortcuts.ts
 │   ├── useProjectorConnection.ts
 │   └── useWakeLock.ts  # Screen Wake Lock saat timer berjalan
 ├── lib/
-│   ├── time.ts         # Format waktu, ETA & payload tampilan
+│   ├── chime.ts        # Suara chime
+│   ├── clipboard.ts    # Salin teks dengan fallback
 │   ├── storage.ts      # Persistensi pengaturan & durasi
 │   ├── sync.ts         # Validasi pesan sinkronisasi
-│   └── chime.ts        # Suara chime
+│   └── time.ts         # Format waktu, ETA & payload tampilan
 ├── constants.ts
 ├── types.ts
 ├── App.tsx
