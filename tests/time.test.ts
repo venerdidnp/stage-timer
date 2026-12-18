@@ -20,11 +20,24 @@ test('formatTime menampilkan jam hanya saat showHours aktif dan durasi >= 1 jam'
   assert.equal(formatTime(-5, true), '00:00');
 });
 
+test('formatTime membulatkan detik ke atas dan menangani batas satu jam', () => {
+  assert.equal(formatTime(0.1, false), '00:01');
+  assert.equal(formatTime(59.1, false), '01:00');
+  assert.equal(formatTime(3599, true), '59:59');
+  assert.equal(formatTime(3599.2, true), '01:00:00');
+  assert.equal(formatTime(3600, true), '01:00:00');
+  assert.equal(formatTime(3600, false), '60:00');
+  assert.equal(formatTime(3661.5, true), '01:01:02');
+});
+
 test('formatEstimatedFinishTime menghitung jam selesai dari sisa waktu', () => {
   const now = new Date(2026, 0, 1, 14, 5, 30).getTime();
   assert.equal(formatEstimatedFinishTime(0, now), '14:05');
   assert.equal(formatEstimatedFinishTime(90_000, now), '14:07');
   assert.equal(formatEstimatedFinishTime(60 * 60 * 1000, now), '15:05');
+
+  const lateNight = new Date(2026, 0, 1, 23, 30).getTime();
+  assert.equal(formatEstimatedFinishTime(60 * 60 * 1000, lateNight), '00:30');
 });
 
 test('computeDisplayPayload menerapkan warna peringatan dan denyut sesuai sisa waktu', () => {
