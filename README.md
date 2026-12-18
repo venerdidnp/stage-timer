@@ -5,17 +5,31 @@ Panel kontrol countdown untuk acara dengan tampilan dual-screen: satu layar untu
 ## Fitur
 
 - Timer countdown dengan tombol mulai/pause, reset, dan penyesuaian waktu (+/-).
+- Perkiraan waktu selesai (`Selesai ± HH:MM`) di kartu preview.
 - Preset cepat 1, 2, 3, 5, 10, 15, 30, 45, dan 60 menit.
 - Input waktu manual (jam, menit, detik).
-- Sinkronisasi ke jendela proyektor via `BroadcastChannel` dengan fallback `postMessage`.
+- Durasi terakhir tersimpan otomatis di `localStorage`.
+- Sinkronisasi ke jendela proyektor via `BroadcastChannel` dengan fallback `postMessage`, dilengkapi validasi struktur pesan.
 - Tiga mode tampilan: preview di panel, jendela proyektor baru, atau layar penuh di tab yang sama.
 - Pengaturan teks: label acara, teks saat waktu habis, skala timer, dan tampilan jam.
 - Efek peringatan otomatis: kuning saat sisa <= 60 detik, merah berdenyut saat sisa <= 10 detik.
-- Suara chime saat waktu habis.
+- Indikator `DIJEDA` di layar proyektor saat timer dijeda di tengah durasi.
+- Suara chime saat waktu habis (AudioContext digunakan ulang antar pemutaran).
 - Footer informasi (WhatsApp, Instagram, website, YouTube) dan background kustom.
-- Hotkey: `Space` untuk mulai/pause, `R` untuk reset, `Esc` untuk keluar layar penuh.
+- Screen Wake Lock: layar tidak tidur selama timer berjalan (jika didukung browser).
 - Banner peringatan jika popup proyektor diblokir browser.
 - Build menghasilkan satu file HTML mandiri berkat `vite-plugin-singlefile`.
+
+## Pintasan Keyboard
+
+| Tombol | Fungsi |
+| --- | --- |
+| `Space` | Mulai / jeda timer |
+| `R` | Reset timer |
+| `B` | Toggle blackout layar proyektor |
+| `F` | Masuk / keluar layar penuh |
+| `↑` / `↓` | Tambah / kurangi 1 menit |
+| `Esc` | Keluar dari layar penuh |
 
 ## Teknologi
 
@@ -66,9 +80,12 @@ src/
 │   └── ...
 ├── hooks/
 │   ├── useCountdown.ts
-│   └── useProjectorConnection.ts
+│   ├── useProjectorConnection.ts
+│   └── useWakeLock.ts  # Screen Wake Lock saat timer berjalan
 ├── lib/
-│   ├── time.ts         # Format waktu & payload tampilan
+│   ├── time.ts         # Format waktu, ETA & payload tampilan
+│   ├── storage.ts      # Persistensi pengaturan & durasi
+│   ├── sync.ts         # Validasi pesan sinkronisasi
 │   └── chime.ts        # Suara chime
 ├── constants.ts
 ├── types.ts
