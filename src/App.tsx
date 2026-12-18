@@ -113,12 +113,25 @@ export default function App() {
       } else if (event.key === 'b' || event.key === 'B') {
         event.preventDefault();
         toggleBlackout();
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        countdown.adjustSeconds(60);
+      } else if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        countdown.adjustSeconds(-60);
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [countdown.reset, countdown.toggle, exitLocalFullscreen, isLocalFullscreen, toggleBlackout]);
+  }, [
+    countdown.adjustSeconds,
+    countdown.reset,
+    countdown.toggle,
+    exitLocalFullscreen,
+    isLocalFullscreen,
+    toggleBlackout,
+  ]);
 
   return (
     <div className="min-h-screen flex flex-col">
