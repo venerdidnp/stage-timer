@@ -5,7 +5,7 @@ Panel kontrol countdown untuk acara dengan tampilan dual-screen: satu layar untu
 ## Fitur
 
 - Timer countdown dengan tombol mulai/pause, reset, dan penyesuaian waktu (+/-).
-- Preset cepat 3, 5, 10, 15, 30, 45, dan 60 menit.
+- Preset cepat 1, 2, 3, 5, 10, 15, 30, 45, dan 60 menit.
 - Input waktu manual (jam, menit, detik).
 - Sinkronisasi ke jendela proyektor via `BroadcastChannel` dengan fallback `postMessage`.
 - Tiga mode tampilan: preview di panel, jendela proyektor baru, atau layar penuh di tab yang sama.

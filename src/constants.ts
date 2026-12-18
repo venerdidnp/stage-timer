@@ -5,7 +5,7 @@ export const PROJECTOR_HASH = 'projector';
 export const INITIAL_SECONDS = 10 * 60;
 export const BASE_DOCUMENT_TITLE = 'Event Countdown Controller — Pusba Umsura';
 
-export const PRESET_MINUTES = [3, 5, 10, 15, 30, 45, 60] as const;
+export const PRESET_MINUTES = [1, 2, 3, 5, 10, 15, 30, 45, 60] as const;
 
 export const DEFAULT_SETTINGS: CountdownSettings = {
   labelText: '',
