@@ -115,6 +115,9 @@ export default function App() {
       } else if (event.key === 'b' || event.key === 'B') {
         event.preventDefault();
         toggleBlackout();
+      } else if (event.key === 'f' || event.key === 'F') {
+        event.preventDefault();
+        enterLocalFullscreen();
       } else if (event.key === 'ArrowUp') {
         event.preventDefault();
         countdown.adjustSeconds(60);
@@ -130,6 +133,7 @@ export default function App() {
     countdown.adjustSeconds,
     countdown.reset,
     countdown.toggle,
+    enterLocalFullscreen,
     exitLocalFullscreen,
     isLocalFullscreen,
     toggleBlackout,
