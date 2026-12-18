@@ -1,12 +1,28 @@
+let sharedContext: AudioContext | null = null;
+
+function getAudioContext(): AudioContext | null {
+  const AudioContextClass =
+    window.AudioContext ??
+    (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+
+  if (!AudioContextClass) return null;
+
+  if (!sharedContext || sharedContext.state === 'closed') {
+    sharedContext = new AudioContextClass();
+  }
+
+  if (sharedContext.state === 'suspended') {
+    void sharedContext.resume().catch(() => {});
+  }
+
+  return sharedContext;
+}
+
 export function playEventChime(): void {
   try {
-    const AudioContextClass =
-      window.AudioContext ??
-      (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const context = getAudioContext();
+    if (!context) return;
 
-    if (!AudioContextClass) return;
-
-    const context = new AudioContextClass();
     const now = context.currentTime;
     const notes = [523.25, 659.25, 783.99, 1046.5];
 
@@ -27,10 +43,6 @@ export function playEventChime(): void {
       oscillator.start(startAt);
       oscillator.stop(startAt + 1.5);
     });
-
-    window.setTimeout(() => {
-      void context.close();
-    }, 2600);
   } catch {
     // Audio can be blocked before the first user interaction; ignore in that case.
   }
