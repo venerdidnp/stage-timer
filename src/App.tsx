@@ -105,6 +105,7 @@ export default function App() {
     onToggleBlackout: toggleBlackout,
     onEnterFullscreen: enterLocalFullscreen,
     onAdjust: countdown.adjustSeconds,
+    onSelectPreset: countdown.setPresetMinutes,
   });
 
   return (

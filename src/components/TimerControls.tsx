@@ -126,13 +126,15 @@ export function TimerControls({
           Preset Waktu Cepat
         </label>
         <div className="flex flex-wrap gap-2">
-          {PRESET_MINUTES.map((minutes) => {
+          {PRESET_MINUTES.map((minutes, index) => {
             const isActive = initialSeconds === minutes * 60;
             return (
               <button
                 key={minutes}
                 type="button"
                 aria-pressed={isActive}
+                aria-keyshortcuts={String(index + 1)}
+                title={`Pintasan: ${index + 1}`}
                 onClick={() => applyPreset(minutes)}
                 className={`px-3.5 py-2 rounded-xl font-bold text-sm border transition ${
                   isActive

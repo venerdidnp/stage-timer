@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { PRESET_MINUTES } from '../constants';
 
 interface KeyboardShortcutOptions {
   isLocalFullscreen: boolean;
@@ -8,6 +9,7 @@ interface KeyboardShortcutOptions {
   onToggleBlackout: () => void;
   onEnterFullscreen: () => void;
   onAdjust: (deltaSeconds: number) => void;
+  onSelectPreset: (minutes: number) => void;
 }
 
 export function useKeyboardShortcuts({
@@ -18,6 +20,7 @@ export function useKeyboardShortcuts({
   onToggleBlackout,
   onEnterFullscreen,
   onAdjust,
+  onSelectPreset,
 }: KeyboardShortcutOptions): void {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -48,6 +51,12 @@ export function useKeyboardShortcuts({
       } else if (event.key === 'ArrowDown') {
         event.preventDefault();
         onAdjust(-60);
+      } else if (/^[1-9]$/.test(event.key)) {
+        const presetMinutes = PRESET_MINUTES[Number(event.key) - 1];
+        if (presetMinutes !== undefined) {
+          event.preventDefault();
+          onSelectPreset(presetMinutes);
+        }
       }
     };
 
@@ -59,6 +68,7 @@ export function useKeyboardShortcuts({
     onEnterFullscreen,
     onExitFullscreen,
     onReset,
+    onSelectPreset,
     onToggle,
     onToggleBlackout,
   ]);
