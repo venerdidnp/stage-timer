@@ -1,4 +1,4 @@
-import { formatEstimatedFinishTime } from '../lib/time';
+import { formatEstimatedFinishTime, formatTime } from '../lib/time';
 import type { DisplayPayload } from '../types';
 import { ProjectorStage } from './stage/ProjectorStage';
 
@@ -21,6 +21,7 @@ export function PreviewCard({
   const totalMs = Math.max(1000, initialSeconds * 1000);
   const remainingPercent = Math.min(100, Math.max(0, Math.round((remainingMs / totalMs) * 100)));
   const remainingSeconds = remainingMs / 1000;
+  const remainingLabel = formatTime(remainingSeconds, remainingSeconds >= 3600);
   const barColorClass =
     remainingSeconds <= 10 ? 'bg-rose-600' : remainingSeconds <= 60 ? 'bg-amber-500' : 'bg-emerald-500';
 
@@ -29,6 +30,7 @@ export function PreviewCard({
       <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span
+            aria-hidden="true"
             className={`w-2.5 h-2.5 rounded-full ${
               isRunning ? 'bg-emerald-500 animate-pulse' : isFinished ? 'bg-rose-500' : 'bg-slate-400'
             }`}
@@ -55,6 +57,7 @@ export function PreviewCard({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={remainingPercent}
+        aria-valuetext={`Sisa waktu ${remainingLabel} (${remainingPercent}%)`}
         className="h-1.5 w-full bg-slate-100"
       >
         <div
