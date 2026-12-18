@@ -4,6 +4,7 @@ import { playEventChime } from './lib/chime';
 import { clearSettings, loadDurationSeconds, loadSettings, saveDurationSeconds, saveSettings } from './lib/storage';
 import { computeDisplayPayload, formatDocumentTitle } from './lib/time';
 import { useCountdown } from './hooks/useCountdown';
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useProjectorConnection } from './hooks/useProjectorConnection';
 import { useWakeLock } from './hooks/useWakeLock';
 import { Header } from './components/Header';
@@ -106,49 +107,15 @@ export default function App() {
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
   }, []);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && isLocalFullscreen) {
-        exitLocalFullscreen();
-        return;
-      }
-
-      const target = event.target as HTMLElement | null;
-      const tag = target?.tagName.toLowerCase() ?? '';
-      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) return;
-
-      if (event.code === 'Space') {
-        event.preventDefault();
-        countdown.toggle();
-      } else if (event.key === 'r' || event.key === 'R') {
-        event.preventDefault();
-        countdown.reset();
-      } else if (event.key === 'b' || event.key === 'B') {
-        event.preventDefault();
-        toggleBlackout();
-      } else if (event.key === 'f' || event.key === 'F') {
-        event.preventDefault();
-        enterLocalFullscreen();
-      } else if (event.key === 'ArrowUp') {
-        event.preventDefault();
-        countdown.adjustSeconds(60);
-      } else if (event.key === 'ArrowDown') {
-        event.preventDefault();
-        countdown.adjustSeconds(-60);
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [
-    countdown.adjustSeconds,
-    countdown.reset,
-    countdown.toggle,
-    enterLocalFullscreen,
-    exitLocalFullscreen,
+  useKeyboardShortcuts({
     isLocalFullscreen,
-    toggleBlackout,
-  ]);
+    onExitFullscreen: exitLocalFullscreen,
+    onToggle: countdown.toggle,
+    onReset: countdown.reset,
+    onToggleBlackout: toggleBlackout,
+    onEnterFullscreen: enterLocalFullscreen,
+    onAdjust: countdown.adjustSeconds,
+  });
 
   return (
     <div className="min-h-screen flex flex-col">
