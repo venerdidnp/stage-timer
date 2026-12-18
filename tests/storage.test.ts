@@ -42,3 +42,40 @@ test('sanitizeSettings menerima data URL gambar yang valid', () => {
   const result = sanitizeSettings({ customBgDataUrl: dataUrl });
   assert.equal(result.customBgDataUrl, dataUrl);
 });
+
+test('sanitizeSettings mempertahankan field footer dan membatasi timerScale minimum', () => {
+  const result = sanitizeSettings({
+    footerWA: '08123456789',
+    footerIG: '@pusbaumsura',
+    footerWeb: 'contoh.ac.id',
+    footerYT: 'Kanal Resmi',
+    finishText: 'SELESAI',
+    timerScale: 10,
+  });
+
+  assert.equal(result.footerWA, '08123456789');
+  assert.equal(result.footerIG, '@pusbaumsura');
+  assert.equal(result.footerWeb, 'contoh.ac.id');
+  assert.equal(result.footerYT, 'Kanal Resmi');
+  assert.equal(result.finishText, 'SELESAI');
+  assert.equal(result.timerScale, 60);
+  assert.equal(sanitizeSettings({ timerScale: Number.POSITIVE_INFINITY }).timerScale, 100);
+});
+
+test('sanitizeSettings memakai fallback untuk tipe field yang salah', () => {
+  const result = sanitizeSettings({
+    labelText: 123,
+    finishText: null,
+    footerWA: {},
+    footerIG: [],
+    showFooter: 'false',
+    warningEffect: 0,
+  });
+
+  assert.equal(result.labelText, DEFAULT_SETTINGS.labelText);
+  assert.equal(result.finishText, DEFAULT_SETTINGS.finishText);
+  assert.equal(result.footerWA, DEFAULT_SETTINGS.footerWA);
+  assert.equal(result.footerIG, DEFAULT_SETTINGS.footerIG);
+  assert.equal(result.showFooter, DEFAULT_SETTINGS.showFooter);
+  assert.equal(result.warningEffect, DEFAULT_SETTINGS.warningEffect);
+});
