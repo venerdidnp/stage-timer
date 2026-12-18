@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BASE_DOCUMENT_TITLE, DEFAULT_SETTINGS, INITIAL_SECONDS } from './constants';
+import { DEFAULT_SETTINGS, INITIAL_SECONDS } from './constants';
 import { playEventChime } from './lib/chime';
 import { clearSettings, loadDurationSeconds, loadSettings, saveDurationSeconds, saveSettings } from './lib/storage';
-import { computeDisplayPayload, formatDocumentTitle } from './lib/time';
+import { computeDisplayPayload } from './lib/time';
 import { useCountdown } from './hooks/useCountdown';
+import { useDocumentTitle } from './hooks/useDocumentTitle';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useProjectorConnection } from './hooks/useProjectorConnection';
 import { useWakeLock } from './hooks/useWakeLock';
@@ -29,11 +30,9 @@ export default function App() {
   const countdown = useCountdown({ initialSeconds: initialDuration, onFinish: handleFinish });
   useWakeLock(countdown.isRunning);
 
-  const isPaused =
-    !countdown.isRunning &&
-    !countdown.isFinished &&
-    countdown.remainingMs > 0 &&
-    countdown.remainingMs < countdown.initialSeconds * 1000;
+  const hasProgress =
+    countdown.remainingMs > 0 && countdown.remainingMs < countdown.initialSeconds * 1000;
+  const isPaused = !countdown.isRunning && !countdown.isFinished && hasProgress;
 
   const payload = useMemo(
     () => computeDisplayPayload(countdown.remainingMs, countdown.isFinished, settings, isBlackout, isPaused),
@@ -59,20 +58,11 @@ export default function App() {
     saveDurationSeconds(countdown.initialSeconds);
   }, [countdown.initialSeconds]);
 
-  useEffect(() => {
-    const hasProgress = countdown.remainingMs < countdown.initialSeconds * 1000 && countdown.remainingMs > 0;
-    document.title = formatDocumentTitle(payload.text, {
-      isRunning: countdown.isRunning,
-      isFinished: countdown.isFinished,
-      hasProgress,
-    });
-  }, [countdown.initialSeconds, countdown.isFinished, countdown.isRunning, countdown.remainingMs, payload.text]);
-
-  useEffect(() => {
-    return () => {
-      document.title = BASE_DOCUMENT_TITLE;
-    };
-  }, []);
+  useDocumentTitle(payload.text, {
+    isRunning: countdown.isRunning,
+    isFinished: countdown.isFinished,
+    hasProgress,
+  });
 
   const toggleBlackout = useCallback(() => {
     setIsBlackout((current) => !current);
