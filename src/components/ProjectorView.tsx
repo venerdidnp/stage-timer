@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CHANNEL_NAME, INITIAL_PAYLOAD } from '../constants';
+import { isSyncMessage } from '../lib/sync';
 import type { DisplayPayload, SyncMessage } from '../types';
 import { ProjectorStage } from './stage/ProjectorStage';
 
@@ -13,12 +14,11 @@ export function ProjectorView() {
     let receivedPayload = false;
 
     const applyMessage = (data: unknown) => {
-      if (!data || typeof data !== 'object') return;
+      if (!isSyncMessage(data)) return;
 
-      const message = data as SyncMessage;
-      if (message.type === 'SYNC_COUNTDOWN' && message.payload) {
+      if (data.type === 'SYNC_COUNTDOWN') {
         receivedPayload = true;
-        setPayload(message.payload);
+        setPayload(data.payload);
       }
     };
 

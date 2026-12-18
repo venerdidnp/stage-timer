@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CHANNEL_NAME, PROJECTOR_HASH } from '../constants';
-import type { DisplayPayload, SyncMessage } from '../types';
+import { isSyncMessage } from '../lib/sync';
+import type { DisplayPayload } from '../types';
 
 export interface ProjectorConnection {
   connected: boolean;
@@ -24,8 +25,9 @@ export function useProjectorConnection(payload: DisplayPayload): ProjectorConnec
   useEffect(() => {
     let channel: BroadcastChannel | null = null;
 
-    const handleSyncMessage = (message: SyncMessage | undefined, replyViaWindow: boolean) => {
-      if (!message) return;
+    const handleSyncMessage = (rawMessage: unknown, replyViaWindow: boolean) => {
+      if (!isSyncMessage(rawMessage)) return;
+      const message = rawMessage;
 
       if (message.type === 'REQUEST_SYNC') {
         lastHeartbeatAtRef.current = Date.now();
@@ -60,7 +62,7 @@ export function useProjectorConnection(payload: DisplayPayload): ProjectorConnec
     try {
       if ('BroadcastChannel' in window) {
         channel = new BroadcastChannel(CHANNEL_NAME);
-        channel.onmessage = (event: MessageEvent<SyncMessage>) => {
+        channel.onmessage = (event: MessageEvent<unknown>) => {
           handleSyncMessage(event.data, false);
         };
         channelRef.current = channel;
@@ -69,7 +71,7 @@ export function useProjectorConnection(payload: DisplayPayload): ProjectorConnec
       channelRef.current = null;
     }
 
-    const handleWindowMessage = (event: MessageEvent<SyncMessage>) => {
+    const handleWindowMessage = (event: MessageEvent<unknown>) => {
       handleSyncMessage(event.data, true);
     };
 
