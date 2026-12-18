@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BASE_DOCUMENT_TITLE, DEFAULT_SETTINGS, INITIAL_SECONDS } from './constants';
 import { playEventChime } from './lib/chime';
-import { clearSettings, loadSettings, saveSettings } from './lib/storage';
+import { clearSettings, loadDurationSeconds, loadSettings, saveDurationSeconds, saveSettings } from './lib/storage';
 import { computeDisplayPayload, formatDocumentTitle } from './lib/time';
 import { useCountdown } from './hooks/useCountdown';
 import { useProjectorConnection } from './hooks/useProjectorConnection';
@@ -16,6 +16,7 @@ import type { CountdownSettings } from './types';
 
 export default function App() {
   const [settings, setSettings] = useState<CountdownSettings>(() => loadSettings());
+  const [initialDuration] = useState(() => loadDurationSeconds(INITIAL_SECONDS));
   const [isLocalFullscreen, setIsLocalFullscreen] = useState(false);
   const [isBlackout, setIsBlackout] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -24,7 +25,7 @@ export default function App() {
     if (settings.audioChime) playEventChime();
   }, [settings.audioChime]);
 
-  const countdown = useCountdown({ initialSeconds: INITIAL_SECONDS, onFinish: handleFinish });
+  const countdown = useCountdown({ initialSeconds: initialDuration, onFinish: handleFinish });
   useWakeLock(countdown.isRunning);
 
   const payload = useMemo(
@@ -46,6 +47,10 @@ export default function App() {
   useEffect(() => {
     saveSettings(settings);
   }, [settings]);
+
+  useEffect(() => {
+    saveDurationSeconds(countdown.initialSeconds);
+  }, [countdown.initialSeconds]);
 
   useEffect(() => {
     const hasProgress = countdown.remainingMs < countdown.initialSeconds * 1000 && countdown.remainingMs > 0;

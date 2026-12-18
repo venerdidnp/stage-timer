@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_SETTINGS } from '../src/constants.ts';
-import { sanitizeSettings } from '../src/lib/storage.ts';
+import { sanitizeDurationSeconds, sanitizeSettings } from '../src/lib/storage.ts';
 
 test('sanitizeSettings mengembalikan nilai default jika data tidak valid', () => {
   assert.deepEqual(sanitizeSettings(null), DEFAULT_SETTINGS);
@@ -25,6 +25,16 @@ test('sanitizeSettings membatasi timerScale dan memvalidasi tipe field', () => {
   assert.equal(result.showHours, DEFAULT_SETTINGS.showHours);
   assert.equal(result.audioChime, false);
   assert.equal(result.customBgDataUrl, null);
+});
+
+test('sanitizeDurationSeconds membulatkan dan menolak durasi tidak valid', () => {
+  assert.equal(sanitizeDurationSeconds(90, 600), 90);
+  assert.equal(sanitizeDurationSeconds(90.6, 600), 91);
+  assert.equal(sanitizeDurationSeconds('90', 600), 600);
+  assert.equal(sanitizeDurationSeconds(0, 600), 600);
+  assert.equal(sanitizeDurationSeconds(-5, 600), 600);
+  assert.equal(sanitizeDurationSeconds(Number.NaN, 600), 600);
+  assert.equal(sanitizeDurationSeconds(100 * 3600, 600), 600);
 });
 
 test('sanitizeSettings menerima data URL gambar yang valid', () => {

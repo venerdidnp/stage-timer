@@ -2,6 +2,9 @@ import { DEFAULT_SETTINGS } from '../constants.ts';
 import type { CountdownSettings, FinishMode } from '../types.ts';
 
 export const SETTINGS_STORAGE_KEY = 'pusba_stage_timer_settings_v1';
+export const DURATION_STORAGE_KEY = 'pusba_stage_timer_duration_v1';
+export const MIN_DURATION_SECONDS = 1;
+export const MAX_DURATION_SECONDS = 99 * 3600 + 59 * 60 + 59;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -45,6 +48,31 @@ export function sanitizeSettings(raw: unknown): CountdownSettings {
         ? raw.customBgDataUrl
         : null,
   };
+}
+
+export function sanitizeDurationSeconds(value: unknown, fallback: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  const rounded = Math.round(value);
+  if (rounded < MIN_DURATION_SECONDS || rounded > MAX_DURATION_SECONDS) return fallback;
+  return rounded;
+}
+
+export function loadDurationSeconds(fallback: number): number {
+  try {
+    const raw = window.localStorage.getItem(DURATION_STORAGE_KEY);
+    if (!raw) return fallback;
+    return sanitizeDurationSeconds(JSON.parse(raw), fallback);
+  } catch {
+    return fallback;
+  }
+}
+
+export function saveDurationSeconds(totalSeconds: number): void {
+  try {
+    window.localStorage.setItem(DURATION_STORAGE_KEY, JSON.stringify(Math.round(totalSeconds)));
+  } catch {
+    // Ignore storage quota or private-mode errors.
+  }
 }
 
 export function loadSettings(): CountdownSettings {
