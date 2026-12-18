@@ -77,6 +77,34 @@ test('computeDisplayPayload menampilkan teks selesai kustom dan skala ukuran tim
   assert.equal(pausedPayload.paused, true);
 });
 
+test('computeDisplayPayload mematikan efek peringatan saat warningEffect nonaktif', () => {
+  const payload = computeDisplayPayload(5_000, false, { ...DEFAULT_SETTINGS, warningEffect: false });
+  assert.equal(payload.color, '#265D1B');
+  assert.equal(payload.pulse, false);
+});
+
+test('computeDisplayPayload menyesuaikan ukuran font untuk teks jam yang panjang', () => {
+  const payload = computeDisplayPayload(3_661_000, false, DEFAULT_SETTINGS);
+  assert.equal(payload.text, '01:01:01');
+  assert.equal(payload.fontSizeCqw, '6.90');
+
+  const shortPayload = computeDisplayPayload(120_000, false, DEFAULT_SETTINGS);
+  assert.equal(shortPayload.fontSizeCqw, '9.20');
+});
+
+test('computeDisplayPayload mempertahankan 00:00 saat mode selesai nol atau teks kosong', () => {
+  const zero = computeDisplayPayload(0, true, DEFAULT_SETTINGS);
+  assert.equal(zero.text, '00:00');
+  assert.equal(zero.color, '#B91C1C');
+
+  const emptyFinishText = computeDisplayPayload(0, true, {
+    ...DEFAULT_SETTINGS,
+    finishMode: 'text',
+    finishText: '   ',
+  });
+  assert.equal(emptyFinishText.text, '00:00');
+});
+
 test('formatDocumentTitle menampilkan status dan sisa waktu sesuai kondisi timer', () => {
   assert.equal(
     formatDocumentTitle('10:00', { isRunning: false, isFinished: false, hasProgress: false }),
