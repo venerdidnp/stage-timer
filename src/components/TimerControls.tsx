@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { PRESET_MINUTES } from '../constants';
 import { PauseIcon, PlayIcon, ResetIcon } from './icons';
@@ -36,9 +36,26 @@ export function TimerControls({
   const [manualMinutes, setManualMinutes] = useState('10');
   const [manualSeconds, setManualSeconds] = useState('0');
   const [manualError, setManualError] = useState<string | null>(null);
+  const [resetArmed, setResetArmed] = useState(false);
 
   const hasProgress = remainingMs < initialSeconds * 1000 && remainingMs > 0;
   const startPauseLabel = isRunning ? 'Jeda Timer' : hasProgress ? 'Lanjutkan Timer' : 'Mulai Timer';
+
+  useEffect(() => {
+    if (!resetArmed) return;
+    const timeoutId = window.setTimeout(() => setResetArmed(false), 3000);
+    return () => window.clearTimeout(timeoutId);
+  }, [resetArmed]);
+
+  const handleReset = () => {
+    if (!resetArmed && (isRunning || hasProgress)) {
+      setResetArmed(true);
+      return;
+    }
+
+    setResetArmed(false);
+    onReset();
+  };
 
   const applyPreset = (minutes: number) => {
     setManualHours(String(Math.floor(minutes / 60)));
@@ -88,12 +105,22 @@ export function TimerControls({
 
         <button
           type="button"
-          onClick={onReset}
-          className="flex items-center justify-center gap-2 py-4 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-base border border-slate-200 transition-all active:scale-[0.98]"
+          onClick={handleReset}
+          className={`flex items-center justify-center gap-2 py-4 px-5 rounded-xl font-bold text-base border transition-all active:scale-[0.98] ${
+            resetArmed
+              ? 'bg-rose-600 hover:bg-rose-700 text-white border-rose-700'
+              : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
+          }`}
         >
           <ResetIcon className="w-5 h-5" />
-          <span>Reset</span>
-          <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-xs font-semibold bg-white text-slate-500 rounded border border-slate-300">
+          <span>{resetArmed ? 'Yakin Reset?' : 'Reset'}</span>
+          <kbd
+            className={`hidden sm:inline-block px-1.5 py-0.5 text-xs font-semibold rounded border ${
+              resetArmed
+                ? 'bg-white/20 text-white border-white/30'
+                : 'bg-white text-slate-500 border-slate-300'
+            }`}
+          >
             R
           </kbd>
         </button>
