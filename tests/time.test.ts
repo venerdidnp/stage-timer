@@ -5,6 +5,7 @@ import {
   formatDocumentTitle,
   formatEstimatedFinishTime,
   formatTime,
+  parseManualDuration,
 } from '../src/lib/time.ts';
 import { BASE_DOCUMENT_TITLE, DEFAULT_SETTINGS } from '../src/constants.ts';
 
@@ -122,4 +123,25 @@ test('formatDocumentTitle menampilkan status dan sisa waktu sesuai kondisi timer
     formatDocumentTitle('00:00', { isRunning: false, isFinished: true, hasProgress: false }),
     `■ 00:00 — ${BASE_DOCUMENT_TITLE}`,
   );
+});
+
+test('parseManualDuration mem-parsing, membatasi, dan menolak durasi nol', () => {
+  assert.deepEqual(parseManualDuration('1', '5', '30'), {
+    hours: 1,
+    minutes: 5,
+    seconds: 30,
+    totalSeconds: 3930,
+  });
+
+  assert.deepEqual(parseManualDuration('120', '900', '90'), {
+    hours: 99,
+    minutes: 599,
+    seconds: 59,
+    totalSeconds: 99 * 3600 + 599 * 60 + 59,
+  });
+
+  assert.equal(parseManualDuration('0', '0', '0'), null);
+  assert.equal(parseManualDuration('', '', ''), null);
+  assert.equal(parseManualDuration('-2', '-5', '-10'), null);
+  assert.equal(parseManualDuration('abc', '2', 'xyz')?.totalSeconds, 120);
 });
