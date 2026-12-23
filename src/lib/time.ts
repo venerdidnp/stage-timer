@@ -72,6 +72,28 @@ export function computeDisplayPayload(
   };
 }
 
+export interface ManualDuration {
+  hours: number;
+  minutes: number;
+  seconds: number;
+  totalSeconds: number;
+}
+
+export function parseManualDuration(
+  hoursRaw: string,
+  minutesRaw: string,
+  secondsRaw: string,
+): ManualDuration | null {
+  const hours = Math.min(99, Math.max(0, Number.parseInt(hoursRaw, 10) || 0));
+  const minutes = Math.min(599, Math.max(0, Number.parseInt(minutesRaw, 10) || 0));
+  const seconds = Math.min(59, Math.max(0, Number.parseInt(secondsRaw, 10) || 0));
+  const totalSeconds = hours * 3600 + minutes * 60 + seconds;
+
+  if (totalSeconds <= 0) return null;
+
+  return { hours, minutes, seconds, totalSeconds };
+}
+
 export function formatDocumentTitle(
   displayText: string,
   options: { isRunning: boolean; isFinished: boolean; hasProgress: boolean },
