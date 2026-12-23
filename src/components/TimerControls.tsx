@@ -63,6 +63,7 @@ export function TimerControls({
     setManualMinutes(String(minutes % 60));
     setManualSeconds('0');
     setManualError(null);
+    setResetArmed(false);
     onSetPreset(minutes);
   };
 
@@ -79,6 +80,7 @@ export function TimerControls({
     setManualMinutes(String(parsed.minutes));
     setManualSeconds(String(parsed.seconds));
     setManualError(null);
+    setResetArmed(false);
     onApplyManual(parsed.hours, parsed.minutes, parsed.seconds);
   };
 
