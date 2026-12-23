@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { PRESET_MINUTES } from '../constants';
+import { parseManualDuration } from '../lib/time';
 import { PauseIcon, PlayIcon, ResetIcon } from './icons';
 
 interface TimerControlsProps {
@@ -67,21 +68,18 @@ export function TimerControls({
 
   const applyManual = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const hours = Math.min(99, Math.max(0, Number.parseInt(manualHours, 10) || 0));
-    const minutes = Math.min(599, Math.max(0, Number.parseInt(manualMinutes, 10) || 0));
-    const seconds = Math.min(59, Math.max(0, Number.parseInt(manualSeconds, 10) || 0));
-    const totalSeconds = hours * 3600 + minutes * 60 + seconds;
+    const parsed = parseManualDuration(manualHours, manualMinutes, manualSeconds);
 
-    if (totalSeconds <= 0) {
+    if (!parsed) {
       setManualError('Durasi minimal harus lebih dari 0 detik.');
       return;
     }
 
-    setManualHours(String(hours));
-    setManualMinutes(String(minutes));
-    setManualSeconds(String(seconds));
+    setManualHours(String(parsed.hours));
+    setManualMinutes(String(parsed.minutes));
+    setManualSeconds(String(parsed.seconds));
     setManualError(null);
-    onApplyManual(hours, minutes, seconds);
+    onApplyManual(parsed.hours, parsed.minutes, parsed.seconds);
   };
 
   return (
