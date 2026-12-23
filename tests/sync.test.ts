@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { INITIAL_PAYLOAD } from '../src/constants.ts';
-import { isDisplayPayload, isSyncMessage } from '../src/lib/sync.ts';
+import { buildProjectorUrl, isDisplayPayload, isSyncMessage } from '../src/lib/sync.ts';
 
 test('isDisplayPayload menerima payload lengkap dan menolak struktur rusak', () => {
   assert.equal(isDisplayPayload(INITIAL_PAYLOAD), true);
@@ -24,4 +24,12 @@ test('isSyncMessage memvalidasi tipe pesan dan payload countdown', () => {
   assert.equal(isSyncMessage({ type: 'SYNC_COUNTDOWN' }), false);
   assert.equal(isSyncMessage({ type: 'UNKNOWN' }), false);
   assert.equal(isSyncMessage('SYNC_COUNTDOWN'), false);
+});
+
+test('buildProjectorUrl menetapkan hash projector dan mempertahankan query string', () => {
+  assert.equal(buildProjectorUrl('https://contoh.ac.id/timer'), 'https://contoh.ac.id/timer#projector');
+  assert.equal(
+    buildProjectorUrl('https://contoh.ac.id/timer?mode=live#lama'),
+    'https://contoh.ac.id/timer?mode=live#projector',
+  );
 });
