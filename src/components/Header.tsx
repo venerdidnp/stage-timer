@@ -45,6 +45,8 @@ export function Header({
                 Event Countdown Controller
               </h1>
               <span
+                role="status"
+                aria-live="polite"
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors ${
                   projectorConnected
                     ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
@@ -81,6 +83,7 @@ export function Header({
           <button
             type="button"
             onClick={handleCopyProjectorLink}
+            aria-live="polite"
             title="Salin tautan layar proyektor untuk dibuka di jendela lain"
             className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-300 transition-all active:scale-[0.98]"
           >
