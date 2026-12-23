@@ -55,6 +55,28 @@ test('computeDisplayPayload menerapkan warna peringatan dan denyut sesuai sisa w
   assert.equal(urgent.pulse, true);
 });
 
+test('computeDisplayPayload menangani batas tepat 60 detik, 10 detik, dan 0 belum selesai', () => {
+  const aboveWarning = computeDisplayPayload(60_001, false, DEFAULT_SETTINGS);
+  assert.equal(aboveWarning.color, '#265D1B');
+  assert.equal(aboveWarning.pulse, false);
+
+  const exactWarning = computeDisplayPayload(60_000, false, DEFAULT_SETTINGS);
+  assert.equal(exactWarning.color, '#D97706');
+  assert.equal(exactWarning.pulse, false);
+
+  const aboveUrgent = computeDisplayPayload(10_001, false, DEFAULT_SETTINGS);
+  assert.equal(aboveUrgent.color, '#D97706');
+  assert.equal(aboveUrgent.pulse, false);
+
+  const exactUrgent = computeDisplayPayload(10_000, false, DEFAULT_SETTINGS);
+  assert.equal(exactUrgent.color, '#B91C1C');
+  assert.equal(exactUrgent.pulse, true);
+
+  const zeroNotFinished = computeDisplayPayload(0, false, DEFAULT_SETTINGS);
+  assert.equal(zeroNotFinished.color, '#265D1B');
+  assert.equal(zeroNotFinished.pulse, false);
+});
+
 test('computeDisplayPayload menampilkan teks selesai kustom dan skala ukuran timer', () => {
   const payload = computeDisplayPayload(0, true, {
     ...DEFAULT_SETTINGS,
