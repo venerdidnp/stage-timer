@@ -17,7 +17,7 @@ Panel kontrol countdown untuk acara dengan tampilan dual-screen: satu layar untu
 - Efek peringatan otomatis: kuning saat sisa <= 60 detik, merah berdenyut saat sisa <= 10 detik.
 - Indikator `DIJEDA` di layar proyektor saat timer dijeda di tengah durasi.
 - Suara chime saat waktu habis (AudioContext digunakan ulang antar pemutaran).
-- Footer informasi (WhatsApp, Instagram, website, YouTube) dan background kustom.
+- Footer informasi (WhatsApp, Instagram, website, YouTube) dan background kustom dengan validasi tipe gambar.
 - Screen Wake Lock: layar tidak tidur selama timer berjalan (jika didukung browser).
 - Banner peringatan jika popup proyektor diblokir browser.
 - Build menghasilkan satu file HTML mandiri berkat `vite-plugin-singlefile`.
@@ -33,6 +33,8 @@ Panel kontrol countdown untuk acara dengan tampilan dual-screen: satu layar untu
 | `↑` / `↓` | Tambah / kurangi 1 menit |
 | `1`–`9` | Pilih preset waktu (1, 2, 3, 5, 10, 15, 30, 45, 60 menit) |
 | `Esc` | Keluar dari layar penuh, atau matikan blackout |
+
+Pintasan diabaikan saat tombol modifier (`Ctrl`, `Cmd`, `Alt`) ditekan agar pintasan browser tetap berjalan normal. Tab pengaturan juga mendukung navigasi keyboard (`←`, `→`, `Home`, `End`).
 
 ## Teknologi
 
