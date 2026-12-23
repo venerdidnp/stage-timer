@@ -1,15 +1,23 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { UploadIcon } from '../icons';
 import type { SettingsTabProps } from './types';
 
 export function DesignSettingsTab({ settings, onChange }: SettingsTabProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
+    if (!file.type.startsWith('image/')) {
+      setUploadError('File harus berupa gambar (PNG, JPG, WebP, atau SVG).');
+      event.target.value = '';
+      return;
+    }
+
+    setUploadError(null);
     const reader = new FileReader();
     reader.onload = (readerEvent) => {
       const result = readerEvent.target?.result;
@@ -21,6 +29,7 @@ export function DesignSettingsTab({ settings, onChange }: SettingsTabProps) {
   };
 
   const resetBackground = () => {
+    setUploadError(null);
     onChange({ customBgDataUrl: null });
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -122,6 +131,11 @@ export function DesignSettingsTab({ settings, onChange }: SettingsTabProps) {
             </button>
           ) : null}
         </div>
+        {uploadError ? (
+          <p role="alert" className="mt-2 text-xs font-semibold text-rose-600">
+            {uploadError}
+          </p>
+        ) : null}
       </div>
     </div>
   );
