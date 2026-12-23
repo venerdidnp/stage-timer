@@ -37,6 +37,8 @@ export function useKeyboardShortcuts({
         }
       }
 
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+
       const target = event.target as HTMLElement | null;
       const tag = target?.tagName.toLowerCase() ?? '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) return;
