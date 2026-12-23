@@ -1,4 +1,11 @@
+import { PROJECTOR_HASH } from '../constants.ts';
 import type { DisplayPayload, SyncMessage } from '../types.ts';
+
+export function buildProjectorUrl(baseHref: string): string {
+  const url = new URL(baseHref);
+  url.hash = PROJECTOR_HASH;
+  return url.toString();
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
