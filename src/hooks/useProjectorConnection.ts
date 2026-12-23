@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CHANNEL_NAME, PROJECTOR_HASH } from '../constants';
-import { isSyncMessage } from '../lib/sync';
+import { CHANNEL_NAME } from '../constants';
+import { buildProjectorUrl, isSyncMessage } from '../lib/sync';
 import type { DisplayPayload } from '../types';
 
 export interface ProjectorConnection {
@@ -116,11 +116,8 @@ export function useProjectorConnection(payload: DisplayPayload): ProjectorConnec
       return;
     }
 
-    const url = new URL(window.location.href);
-    url.hash = PROJECTOR_HASH;
-
     const projectorWindow = window.open(
-      url.toString(),
+      buildProjectorUrl(window.location.href),
       'ProjectorCountdownWindow',
       'width=1280,height=720,menubar=no,toolbar=no,location=no,status=no',
     );

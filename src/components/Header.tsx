@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { PROJECTOR_HASH } from '../constants';
 import { copyText } from '../lib/clipboard';
+import { buildProjectorUrl } from '../lib/sync';
 import { BrandClockIcon, CheckIcon, CopyIcon, ExpandIcon, EyeOffIcon, ProjectorIcon } from './icons';
 
 interface HeaderProps {
@@ -27,9 +27,7 @@ export function Header({
   }, [copied]);
 
   const handleCopyProjectorLink = async () => {
-    const url = new URL(window.location.href);
-    url.hash = PROJECTOR_HASH;
-    if (await copyText(url.toString())) {
+    if (await copyText(buildProjectorUrl(window.location.href))) {
       setCopied(true);
     }
   };
