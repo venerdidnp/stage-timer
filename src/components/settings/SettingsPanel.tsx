@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import type { CountdownSettings } from '../../types';
 import { AudioSettingsTab } from './AudioSettingsTab';
 import { DesignSettingsTab } from './DesignSettingsTab';
@@ -20,6 +21,23 @@ const tabs: { id: SettingsTab; label: string }[] = [
 
 export function SettingsPanel({ settings, onChange, onReset }: SettingsPanelProps) {
   const [activeTab, setActiveTab] = useState<SettingsTab>('text');
+  const tabRefs = useRef<Partial<Record<SettingsTab, HTMLButtonElement | null>>>({});
+
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
+    let nextIndex: number | null = null;
+
+    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % tabs.length;
+    else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = tabs.length - 1;
+
+    if (nextIndex === null) return;
+
+    event.preventDefault();
+    const nextTab = tabs[nextIndex];
+    setActiveTab(nextTab.id);
+    tabRefs.current[nextTab.id]?.focus();
+  };
 
   return (
     <aside className="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
@@ -28,15 +46,20 @@ export function SettingsPanel({ settings, onChange, onReset }: SettingsPanelProp
         aria-label="Pengaturan tampilan dan audio"
         className="grid grid-cols-3 border-b border-slate-200 bg-slate-50 p-1.5 gap-1"
       >
-        {tabs.map((tab) => (
+        {tabs.map((tab, index) => (
           <button
             key={tab.id}
+            ref={(element) => {
+              tabRefs.current[tab.id] = element;
+            }}
             id={`tab-${tab.id}`}
             type="button"
             role="tab"
+            tabIndex={activeTab === tab.id ? 0 : -1}
             aria-selected={activeTab === tab.id}
             aria-controls={`panel-${tab.id}`}
             onClick={() => setActiveTab(tab.id)}
+            onKeyDown={(event) => handleTabKeyDown(event, index)}
             className={`py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition ${
               activeTab === tab.id
                 ? 'bg-white text-emerald-700 shadow-sm'
