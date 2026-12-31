@@ -134,6 +134,7 @@ export default function App() {
             remainingMs={countdown.remainingMs}
             isRunning={countdown.isRunning}
             isFinished={countdown.isFinished}
+            warningEffect={settings.warningEffect}
           />
           <TimerControls
             initialSeconds={countdown.initialSeconds}

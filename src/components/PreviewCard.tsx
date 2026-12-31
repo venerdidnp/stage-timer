@@ -8,6 +8,7 @@ interface PreviewCardProps {
   remainingMs: number;
   isRunning: boolean;
   isFinished: boolean;
+  warningEffect: boolean;
 }
 
 export function PreviewCard({
@@ -16,14 +17,20 @@ export function PreviewCard({
   remainingMs,
   isRunning,
   isFinished,
+  warningEffect,
 }: PreviewCardProps) {
   const statusLabel = isRunning ? 'Berjalan' : isFinished ? 'Selesai' : 'Siap / Jeda';
   const totalMs = Math.max(1000, initialSeconds * 1000);
   const remainingPercent = Math.min(100, Math.max(0, Math.round((remainingMs / totalMs) * 100)));
   const remainingSeconds = remainingMs / 1000;
   const remainingLabel = formatTime(remainingSeconds, remainingSeconds >= 3600);
-  const barColorClass =
-    remainingSeconds <= 10 ? 'bg-rose-600' : remainingSeconds <= 60 ? 'bg-amber-500' : 'bg-emerald-500';
+  const barColorClass = !warningEffect
+    ? 'bg-emerald-500'
+    : remainingSeconds <= 10
+      ? 'bg-rose-600'
+      : remainingSeconds <= 60
+        ? 'bg-amber-500'
+        : 'bg-emerald-500';
 
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
