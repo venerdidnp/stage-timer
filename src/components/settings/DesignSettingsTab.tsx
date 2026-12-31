@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
+import { validateBackgroundImageFile } from '../../lib/image';
 import { UploadIcon } from '../icons';
 import type { SettingsTabProps } from './types';
 
@@ -11,8 +12,9 @@ export function DesignSettingsTab({ settings, onChange }: SettingsTabProps) {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      setUploadError('File harus berupa gambar (PNG, JPG, WebP, atau SVG).');
+    const validationError = validateBackgroundImageFile(file);
+    if (validationError) {
+      setUploadError(validationError);
       event.target.value = '';
       return;
     }
@@ -23,6 +25,12 @@ export function DesignSettingsTab({ settings, onChange }: SettingsTabProps) {
       const result = readerEvent.target?.result;
       if (typeof result === 'string') {
         onChange({ customBgDataUrl: result });
+      }
+    };
+    reader.onerror = () => {
+      setUploadError('Gagal membaca file gambar. Silakan coba lagi.');
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
       }
     };
     reader.readAsDataURL(file);
@@ -107,7 +115,8 @@ export function DesignSettingsTab({ settings, onChange }: SettingsTabProps) {
           Upload Gambar Background Kustom <span className="font-normal text-slate-400">(Opsional)</span>
         </label>
         <p className="text-xs text-slate-500 mb-2.5">
-          Jika Anda punya desain polos dari Canva/Figma (PNG/JPG), unggah di sini untuk mengganti latar belakang.
+          Jika Anda punya desain polos dari Canva/Figma (PNG/JPG/WebP/SVG), unggah di sini untuk mengganti
+          latar belakang. Ukuran gambar maksimal 2 MB.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-300 cursor-pointer transition">
