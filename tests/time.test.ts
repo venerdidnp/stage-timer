@@ -157,10 +157,11 @@ test('parseManualDuration mem-parsing, membatasi, dan menolak durasi nol', () =>
 
   assert.deepEqual(parseManualDuration('120', '900', '90'), {
     hours: 99,
-    minutes: 599,
+    minutes: 59,
     seconds: 59,
-    totalSeconds: 99 * 3600 + 599 * 60 + 59,
+    totalSeconds: 99 * 3600 + 59 * 60 + 59,
   });
+  assert.equal(parseManualDuration('0', '75', '0')?.totalSeconds, 59 * 60);
 
   assert.equal(parseManualDuration('0', '0', '0'), null);
   assert.equal(parseManualDuration('', '', ''), null);

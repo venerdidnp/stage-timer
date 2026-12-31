@@ -207,7 +207,7 @@ export function TimerControls({
               id="manual-minutes"
               type="number"
               min="0"
-              max="599"
+              max="59"
               value={manualMinutes}
               onChange={(event) => {
                 setManualMinutes(event.target.value);

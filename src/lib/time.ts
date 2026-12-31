@@ -85,7 +85,7 @@ export function parseManualDuration(
   secondsRaw: string,
 ): ManualDuration | null {
   const hours = Math.min(99, Math.max(0, Number.parseInt(hoursRaw, 10) || 0));
-  const minutes = Math.min(599, Math.max(0, Number.parseInt(minutesRaw, 10) || 0));
+  const minutes = Math.min(59, Math.max(0, Number.parseInt(minutesRaw, 10) || 0));
   const seconds = Math.min(59, Math.max(0, Number.parseInt(secondsRaw, 10) || 0));
   const totalSeconds = hours * 3600 + minutes * 60 + seconds;
 
