@@ -30,9 +30,7 @@ export default function App() {
   const countdown = useCountdown({ initialSeconds: initialDuration, onFinish: handleFinish });
   useWakeLock(countdown.isRunning);
 
-  const hasProgress =
-    countdown.remainingMs > 0 && countdown.remainingMs < countdown.initialSeconds * 1000;
-  const isPaused = !countdown.isRunning && !countdown.isFinished && hasProgress;
+  const isPaused = countdown.isPaused;
 
   const payload = useMemo(
     () => computeDisplayPayload(countdown.remainingMs, countdown.isFinished, settings, isBlackout, isPaused),
@@ -61,7 +59,7 @@ export default function App() {
   useDocumentTitle(payload.text, {
     isRunning: countdown.isRunning,
     isFinished: countdown.isFinished,
-    hasProgress,
+    hasProgress: countdown.isPaused,
   });
 
   const toggleBlackout = useCallback(() => {
@@ -134,12 +132,13 @@ export default function App() {
             remainingMs={countdown.remainingMs}
             isRunning={countdown.isRunning}
             isFinished={countdown.isFinished}
+            isPaused={countdown.isPaused}
             warningEffect={settings.warningEffect}
           />
           <TimerControls
             initialSeconds={countdown.initialSeconds}
-            remainingMs={countdown.remainingMs}
             isRunning={countdown.isRunning}
+            isPaused={countdown.isPaused}
             onToggle={countdown.toggle}
             onReset={countdown.reset}
             onAdjust={countdown.adjustSeconds}

@@ -10,6 +10,7 @@ export interface CountdownController {
   remainingMs: number;
   isRunning: boolean;
   isFinished: boolean;
+  isPaused: boolean;
   toggle: () => void;
   reset: () => void;
   adjustSeconds: (deltaSeconds: number) => void;
@@ -22,6 +23,7 @@ export function useCountdown({ initialSeconds: initial, onFinish }: UseCountdown
   const [remainingMs, setRemainingMs] = useState(initial * 1000);
   const [isRunning, setIsRunning] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
 
   const endTimestampRef = useRef<number | null>(null);
   const animationFrameRef = useRef<number | null>(null);
@@ -44,6 +46,7 @@ export function useCountdown({ initialSeconds: initial, onFinish }: UseCountdown
         setRemainingMs(0);
         setIsRunning(false);
         setIsFinished(true);
+        setHasStarted(false);
         onFinishRef.current?.();
         return;
       }
@@ -81,6 +84,7 @@ export function useCountdown({ initialSeconds: initial, onFinish }: UseCountdown
 
     lastRenderedSecondRef.current = -1;
     setIsFinished(false);
+    setHasStarted(true);
     endTimestampRef.current = Date.now() + nextRemainingMs;
     setIsRunning(true);
   }, [initialSeconds, isRunning, remainingMs]);
@@ -90,6 +94,7 @@ export function useCountdown({ initialSeconds: initial, onFinish }: UseCountdown
     lastRenderedSecondRef.current = -1;
     setIsRunning(false);
     setIsFinished(false);
+    setHasStarted(false);
     setRemainingMs(initialSeconds * 1000);
   }, [initialSeconds]);
 
@@ -106,10 +111,27 @@ export function useCountdown({ initialSeconds: initial, onFinish }: UseCountdown
       }
 
       const nextRemainingMs = Math.max(0, remainingMs + deltaMs);
+
+      if (!hasStarted || isFinished) {
+        if (isFinished && deltaMs < 0) return;
+        setInitialSeconds(nextRemainingMs / 1000);
+        setRemainingMs(nextRemainingMs);
+        setIsFinished(false);
+        setHasStarted(false);
+        return;
+      }
+
+      if (nextRemainingMs <= 0) {
+        setRemainingMs(0);
+        setIsFinished(true);
+        setHasStarted(false);
+        onFinishRef.current?.();
+        return;
+      }
+
       setRemainingMs(nextRemainingMs);
-      if (nextRemainingMs > 0) setIsFinished(false);
     },
-    [isRunning, remainingMs],
+    [hasStarted, isFinished, isRunning, remainingMs],
   );
 
   const setPresetMinutes = useCallback((minutes: number) => {
@@ -118,6 +140,7 @@ export function useCountdown({ initialSeconds: initial, onFinish }: UseCountdown
     lastRenderedSecondRef.current = -1;
     setIsRunning(false);
     setIsFinished(false);
+    setHasStarted(false);
     setInitialSeconds(totalSeconds);
     setRemainingMs(totalSeconds * 1000);
   }, []);
@@ -130,15 +153,19 @@ export function useCountdown({ initialSeconds: initial, onFinish }: UseCountdown
     lastRenderedSecondRef.current = -1;
     setIsRunning(false);
     setIsFinished(false);
+    setHasStarted(false);
     setInitialSeconds(totalSeconds);
     setRemainingMs(totalSeconds * 1000);
   }, []);
+
+  const isPaused = !isRunning && !isFinished && hasStarted;
 
   return {
     initialSeconds,
     remainingMs,
     isRunning,
     isFinished,
+    isPaused,
     toggle,
     reset,
     adjustSeconds,

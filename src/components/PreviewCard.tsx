@@ -8,6 +8,7 @@ interface PreviewCardProps {
   remainingMs: number;
   isRunning: boolean;
   isFinished: boolean;
+  isPaused: boolean;
   warningEffect: boolean;
 }
 
@@ -17,9 +18,10 @@ export function PreviewCard({
   remainingMs,
   isRunning,
   isFinished,
+  isPaused,
   warningEffect,
 }: PreviewCardProps) {
-  const statusLabel = isRunning ? 'Berjalan' : isFinished ? 'Selesai' : 'Siap / Jeda';
+  const statusLabel = isRunning ? 'Berjalan' : isFinished ? 'Selesai' : isPaused ? 'Dijeda' : 'Siap';
   const totalMs = Math.max(1000, initialSeconds * 1000);
   const remainingPercent = Math.min(100, Math.max(0, Math.round((remainingMs / totalMs) * 100)));
   const remainingSeconds = remainingMs / 1000;

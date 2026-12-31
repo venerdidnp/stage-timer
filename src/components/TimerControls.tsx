@@ -6,8 +6,8 @@ import { PauseIcon, PlayIcon, ResetIcon } from './icons';
 
 interface TimerControlsProps {
   initialSeconds: number;
-  remainingMs: number;
   isRunning: boolean;
+  isPaused: boolean;
   onToggle: () => void;
   onReset: () => void;
   onAdjust: (deltaSeconds: number) => void;
@@ -25,8 +25,8 @@ const quickAdjustments = [
 
 export function TimerControls({
   initialSeconds,
-  remainingMs,
   isRunning,
+  isPaused,
   onToggle,
   onReset,
   onAdjust,
@@ -39,8 +39,7 @@ export function TimerControls({
   const [manualError, setManualError] = useState<string | null>(null);
   const [resetArmed, setResetArmed] = useState(false);
 
-  const hasProgress = remainingMs < initialSeconds * 1000 && remainingMs > 0;
-  const startPauseLabel = isRunning ? 'Jeda Timer' : hasProgress ? 'Lanjutkan Timer' : 'Mulai Timer';
+  const startPauseLabel = isRunning ? 'Jeda Timer' : isPaused ? 'Lanjutkan Timer' : 'Mulai Timer';
 
   useEffect(() => {
     if (!resetArmed) return;
@@ -56,7 +55,7 @@ export function TimerControls({
   }, [initialSeconds]);
 
   const handleReset = () => {
-    if (!resetArmed && (isRunning || hasProgress)) {
+    if (!resetArmed && (isRunning || isPaused)) {
       setResetArmed(true);
       return;
     }
