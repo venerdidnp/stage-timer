@@ -48,6 +48,13 @@ export function TimerControls({
     return () => window.clearTimeout(timeoutId);
   }, [resetArmed]);
 
+  useEffect(() => {
+    setManualHours(String(Math.floor(initialSeconds / 3600)));
+    setManualMinutes(String(Math.floor((initialSeconds % 3600) / 60)));
+    setManualSeconds(String(initialSeconds % 60));
+    setManualError(null);
+  }, [initialSeconds]);
+
   const handleReset = () => {
     if (!resetArmed && (isRunning || hasProgress)) {
       setResetArmed(true);
