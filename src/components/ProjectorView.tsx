@@ -82,7 +82,19 @@ export function ProjectorView() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'f' || event.key === 'F') toggleFullscreen();
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+      if (event.key === 'Escape') {
+        if (document.fullscreenElement) {
+          void document.exitFullscreen().catch(() => {});
+        }
+        return;
+      }
+
+      if (event.key === 'f' || event.key === 'F') {
+        event.preventDefault();
+        toggleFullscreen();
+      }
     };
     const handleDoubleClick = () => toggleFullscreen();
 
