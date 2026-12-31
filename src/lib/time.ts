@@ -20,6 +20,14 @@ export function formatEstimatedFinishTime(remainingMs: number, now = Date.now())
   return `${String(finishDate.getHours()).padStart(2, '0')}:${String(finishDate.getMinutes()).padStart(2, '0')}`;
 }
 
+function finishTextBaseCqw(length: number): number {
+  if (length <= 12) return 5.2;
+  if (length <= 16) return 3.8;
+  if (length <= 24) return 2.6;
+  if (length <= 36) return 1.8;
+  return 1.4;
+}
+
 export function computeDisplayPayload(
   remainingMs: number,
   isFinished: boolean,
@@ -52,7 +60,7 @@ export function computeDisplayPayload(
     }
   }
 
-  const baseCqw = isCustomFinish ? 5.2 : text.length > 5 ? 6.9 : 9.2;
+  const baseCqw = isCustomFinish ? finishTextBaseCqw(text.length) : text.length > 5 ? 6.9 : 9.2;
   const fontSizeCqw = (baseCqw * (settings.timerScale / 100)).toFixed(2);
 
   return {

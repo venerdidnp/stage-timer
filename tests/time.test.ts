@@ -100,6 +100,21 @@ test('computeDisplayPayload menampilkan teks selesai kustom dan skala ukuran tim
   assert.equal(pausedPayload.paused, true);
 });
 
+test('computeDisplayPayload menyesuaikan ukuran font teks selesai kustom yang panjang', () => {
+  const makeFinishPayload = (finishText: string, timerScale = 100) =>
+    computeDisplayPayload(0, true, {
+      ...DEFAULT_SETTINGS,
+      finishMode: 'text',
+      finishText,
+      timerScale,
+    });
+
+  assert.equal(makeFinishPayload('SESI SELESAI YA').fontSizeCqw, '3.80');
+  assert.equal(makeFinishPayload('SESI TELAH SELESAI').fontSizeCqw, '2.60');
+  assert.equal(makeFinishPayload('SESI ACARA TELAH BERAKHIR').fontSizeCqw, '1.80');
+  assert.equal(makeFinishPayload('MOHON PARA PESERTA UNTUK KEMBALI KE RUANGAN', 120).fontSizeCqw, '1.68');
+});
+
 test('computeDisplayPayload mematikan efek peringatan saat warningEffect nonaktif', () => {
   const payload = computeDisplayPayload(5_000, false, { ...DEFAULT_SETTINGS, warningEffect: false });
   assert.equal(payload.color, '#265D1B');
